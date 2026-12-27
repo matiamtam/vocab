@@ -487,21 +487,28 @@
         .trim();
     }
 
-    function extractMwExample(node) {
-      if (!node || typeof node !== 'object') return '';
-      if (Array.isArray(node.vis) && node.vis.length > 0 && node.vis[0].t) {
-        return cleanMwMarkup(node.vis[0].t);
+        function extractMwExample(node) {
+      if (!node) return '';
+      if (Array.isArray(node)) {
+        // Handle MW ["vis", [{ "t": "..." }]] pairs
+        if (node.length >= 2 && node[0] === 'vis' && Array.isArray(node[1])) {
+          const first = node[1].find(v => v && v.t);
+          if (first) return cleanMwMarkup(first.t);
+        }
+        for (const item of node) {
+          const found = extractMwExample(item);
+          if (found) return found;
+        }
+        return '';
       }
-      if (Array.isArray(node.quotes) && node.quotes.length > 0 && node.quotes[0].t) {
-        return cleanMwMarkup(node.quotes[0].t);
-      }
-      for (const val of Object.values(node)) {
-        if (Array.isArray(val)) {
-          for (const item of val) {
-            const found = extractMwExample(item);
-            if (found) return found;
-          }
-        } else if (val && typeof val === 'object') {
+      if (typeof node === 'object') {
+        if (Array.isArray(node.vis) && node.vis.length > 0 && node.vis[0].t) {
+          return cleanMwMarkup(node.vis[0].t);
+        }
+        if (Array.isArray(node.quotes) && node.quotes.length > 0 && node.quotes[0].t) {
+          return cleanMwMarkup(node.quotes[0].t);
+        }
+        for (const val of Object.values(node)) {
           const found = extractMwExample(val);
           if (found) return found;
         }
