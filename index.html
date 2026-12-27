@@ -381,8 +381,11 @@
   </div>
 
   <script>
-    // PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL BELOW:
+    // GOOGLE APPS SCRIPT WEB APP URL:
     const API_URL = 'https://script.google.com/macros/s/AKfycbxgRx7lbNomxvdHS3eb353IMzmL-0ZwC4eTu5ImtTuqGF1BSq6kuH0yjySmJMIzg2_J_Q/exec';
+
+    // OPTIONAL: Paste your Merriam-Webster Collegiate Dictionary API key here
+    const MW_API_KEY = 'a4de049a-01bc-4ec7-9d16-8b6dc9de1124';
 
     let words = [];
     let activeTag = 'ALL';
@@ -475,27 +478,116 @@
       }[m]));
     }
 
-    // Fetch English definition, example & audio from Free Dictionary API
-    async function fetchDictionary(word) {
+    function cleanMwMarkup(text) {
+      return String(text || '')
+        .replace(/\{bc\}/g, '')
+        .replace(/\{([a-z]+)(?::[^}]*)?\}/g, '')
+        .replace(/\{\/[a-z]+\}/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function extractMwExample(node) {
+      if (!node || typeof node !== 'object') return '';
+      if (Array.isArray(node.vis) && node.vis.length > 0 && node.vis[0].t) {
+        return cleanMwMarkup(node.vis[0].t);
+      }
+      if (Array.isArray(node.quotes) && node.quotes.length > 0 && node.quotes[0].t) {
+        return cleanMwMarkup(node.quotes[0].t);
+      }
+      for (const val of Object.values(node)) {
+        if (Array.isArray(val)) {
+          for (const item of val) {
+            const found = extractMwExample(item);
+            if (found) return found;
+          }
+        } else if (val && typeof val === 'object') {
+          const found = extractMwExample(val);
+          if (found) return found;
+        }
+      }
+      return '';
+    }
+
+    function buildMwAudioUrl(audioFilename) {
+      if (!audioFilename) return '';
+      let subdir = audioFilename[0];
+      if (audioFilename.startsWith('bix')) subdir = 'bix';
+      else if (audioFilename.startsWith('gg')) subdir = 'gg';
+      else if (/^[^a-zA-Z]/.test(audioFilename)) subdir = 'number';
+      return `https://media.merriam-webster.com/audio/prons/en/us/mp3/${subdir}/${audioFilename}.mp3`;
+    }
+
+    async function fetchMerriamWebster(word) {
+      if (!MW_API_KEY) return null;
+      const url = `https://www.dictionaryapi.com/api/v3/references/collegiate/json/${encodeURIComponent(word)}?key=${encodeURIComponent(MW_API_KEY)}`;
+      const res = await fetch(url);
+      if (!res.ok) return null;
+      const data = await res.json();
+      if (!Array.isArray(data) || typeof data[0] !== 'object') return null;
+
+      const entry = data[0];
+      const en_def = Array.isArray(entry.shortdef) && entry.shortdef.length > 0
+        ? cleanMwMarkup(entry.shortdef[0])
+        : '';
+
+      const example = extractMwExample(entry.def);
+
+      let audio = '';
+      const prs = entry.hwi && Array.isArray(entry.hwi.prs) ? entry.hwi.prs : [];
+      const withSound = prs.find(p => p && p.sound && p.sound.audio);
+      if (withSound) {
+        audio = buildMwAudioUrl(withSound.sound.audio);
+      }
+
+      if (!en_def && !example && !audio) return null;
+      return { en_def, example, audio };
+    }
+
+    async function fetchFreeDictionary(word) {
       try {
         const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word)}`);
         if (!res.ok) return { en_def: '', example: '', audio: '' };
         const data = await res.json();
         const entry = data[0];
+
         let audio = '';
         if (entry.phonetics) {
           const withAudio = entry.phonetics.find(p => p.audio);
           if (withAudio) audio = withAudio.audio;
         }
-        let en_def = '', example = '';
-        if (entry.meanings && entry.meanings[0] && entry.meanings[0].definitions[0]) {
-          en_def = entry.meanings[0].definitions[0].definition || '';
-          example = entry.meanings[0].definitions[0].example || '';
+
+        let en_def = '';
+        let example = '';
+        for (const meaning of (entry.meanings || [])) {
+          for (const def of (meaning.definitions || [])) {
+            if (!en_def && def.definition) en_def = def.definition;
+            if (!example && def.example) example = def.example;
+            if (en_def && example) break;
+          }
+          if (en_def && example) break;
         }
         return { en_def, example, audio };
       } catch {
         return { en_def: '', example: '', audio: '' };
       }
+    }
+
+    // Fetch English definition, example & audio (Merriam-Webster first, then fallback)
+    async function fetchDictionary(word) {
+      try {
+        const mw = await fetchMerriamWebster(word);
+        if (mw && (mw.en_def || mw.example)) {
+          if (!mw.audio) {
+            const fb = await fetchFreeDictionary(word);
+            mw.audio = fb.audio;
+          }
+          return mw;
+        }
+      } catch {
+        // Fall through to Free Dictionary API
+      }
+      return fetchFreeDictionary(word);
     }
 
     addForm.addEventListener('submit', async (e) => {
@@ -546,7 +638,7 @@
       }
     });
 
-        async function openModal(item) {
+    async function openModal(item) {
       currentItem = item;
       viewMode.style.display = 'block';
       editForm.classList.remove('open');
@@ -559,7 +651,6 @@
       const exBlock = document.getElementById('mExBlock');
       const mEx = document.getElementById('mEx');
 
-      // Show existing data or a loading note
       if (item.en_def) {
         defBlock.style.display = 'block';
         mDef.textContent = item.en_def;
@@ -592,29 +683,39 @@
 
       modalBackdrop.classList.add('open');
 
-      // If missing definition/example, fetch automatically & save to Google Sheet
-      if (!item.en_def && !item.example) {
+      if (!item.en_def || !item.example) {
         const dict = await fetchDictionary(item.word);
-        if (currentItem !== item) return; // user already closed modal
+        if (currentItem !== item) return;
 
-        if (dict.en_def || dict.example || dict.audio) {
+        let changed = false;
+        if (!item.en_def && dict.en_def) {
           item.en_def = dict.en_def;
+          changed = true;
+        }
+        if (!item.example && dict.example) {
           item.example = dict.example;
-          if (!item.audio) item.audio = dict.audio;
+          changed = true;
+        }
+        if (!item.audio && dict.audio) {
+          item.audio = dict.audio;
+          changed = true;
+        }
 
-          if (item.en_def) {
-            defBlock.style.display = 'block';
-            mDef.textContent = item.en_def;
-          } else {
-            defBlock.style.display = 'none';
-          }
+        if (item.en_def) {
+          defBlock.style.display = 'block';
+          mDef.textContent = item.en_def;
+        } else {
+          defBlock.style.display = 'none';
+        }
 
-          if (item.example) {
-            exBlock.style.display = 'block';
-            mEx.textContent = item.example;
-          }
+        if (item.example) {
+          exBlock.style.display = 'block';
+          mEx.textContent = item.example;
+        } else {
+          exBlock.style.display = 'none';
+        }
 
-          // Save it silently to Google Sheet for next time
+        if (changed) {
           fetch(API_URL, {
             method: 'POST',
             body: JSON.stringify({
@@ -628,8 +729,6 @@
               audio: item.audio
             })
           });
-        } else {
-          defBlock.style.display = 'none';
         }
       }
     }
@@ -645,12 +744,18 @@
     // Audio pronunciation (uses dictionary audio or browser voice fallback)
     document.getElementById('mAudioBtn').onclick = () => {
       if (!currentItem) return;
+      const speakFallback = () => {
+        if ('speechSynthesis' in window) {
+          const u = new SpeechSynthesisUtterance(currentItem.word);
+          u.lang = 'en-US';
+          speechSynthesis.speak(u);
+        }
+      };
       if (currentItem.audio) {
-        new Audio(currentItem.audio).play();
-      } else if ('speechSynthesis' in window) {
-        const u = new SpeechSynthesisUtterance(currentItem.word);
-        u.lang = 'en-US';
-        speechSynthesis.speak(u);
+        const audio = new Audio(currentItem.audio);
+        audio.play().catch(speakFallback);
+      } else {
+        speakFallback();
       }
     };
 
