@@ -546,7 +546,7 @@
       }
     });
 
-    function openModal(item) {
+        async function openModal(item) {
       currentItem = item;
       viewMode.style.display = 'block';
       editForm.classList.remove('open');
@@ -555,17 +555,22 @@
       document.getElementById('mZh').textContent = item.zh || '—';
 
       const defBlock = document.getElementById('mDefBlock');
+      const mDef = document.getElementById('mDef');
+      const exBlock = document.getElementById('mExBlock');
+      const mEx = document.getElementById('mEx');
+
+      // Show existing data or a loading note
       if (item.en_def) {
         defBlock.style.display = 'block';
-        document.getElementById('mDef').textContent = item.en_def;
+        mDef.textContent = item.en_def;
       } else {
-        defBlock.style.display = 'none';
+        defBlock.style.display = 'block';
+        mDef.textContent = 'Looking up definition...';
       }
 
-      const exBlock = document.getElementById('mExBlock');
       if (item.example) {
         exBlock.style.display = 'block';
-        document.getElementById('mEx').textContent = item.example;
+        mEx.textContent = item.example;
       } else {
         exBlock.style.display = 'none';
       }
@@ -586,6 +591,47 @@
       });
 
       modalBackdrop.classList.add('open');
+
+      // If missing definition/example, fetch automatically & save to Google Sheet
+      if (!item.en_def && !item.example) {
+        const dict = await fetchDictionary(item.word);
+        if (currentItem !== item) return; // user already closed modal
+
+        if (dict.en_def || dict.example || dict.audio) {
+          item.en_def = dict.en_def;
+          item.example = dict.example;
+          if (!item.audio) item.audio = dict.audio;
+
+          if (item.en_def) {
+            defBlock.style.display = 'block';
+            mDef.textContent = item.en_def;
+          } else {
+            defBlock.style.display = 'none';
+          }
+
+          if (item.example) {
+            exBlock.style.display = 'block';
+            mEx.textContent = item.example;
+          }
+
+          // Save it silently to Google Sheet for next time
+          fetch(API_URL, {
+            method: 'POST',
+            body: JSON.stringify({
+              action: 'update',
+              id: item.id,
+              word: item.word,
+              zh: item.zh,
+              tags: item.tags,
+              en_def: item.en_def,
+              example: item.example,
+              audio: item.audio
+            })
+          });
+        } else {
+          defBlock.style.display = 'none';
+        }
+      }
     }
 
     function closeModal() {
