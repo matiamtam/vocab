@@ -9,6 +9,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Amarante&family=Space+Mono:wght@700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..800;1,400..800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Charis+SIL:ital,wght@0,400;0,700;1,400;1,700&family=EB+Garamond:ital,wght@0,400..800;1,400..800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.cursors-4u.net/cursors/animated/flying-bat-5800d7f1-32.css" />
   <style>
     :root {
@@ -46,7 +48,7 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      font-family: "Constantia", -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
       background: var(--bg);
       color: var(--text);
       line-height: 1.5;
@@ -179,6 +181,7 @@
       display: flex;
       align-items: center;
       gap: 10px;
+     font-family: "EB Garamond", -apple-system, BlinkMacSystemFont, "Noto Sans TC", serif;
     }
 
     .nav-item:hover {
@@ -224,6 +227,8 @@
       color: var(--text);
       outline: none;
       transition: border-color 0.15s;
+      font-family: "EB Garamond", -apple-system, BlinkMacSystemFont, "Noto Sans TC", serif;
+
     }
 
     input[type="text"]:focus,
@@ -239,6 +244,8 @@
       font-weight: 500;
       padding: 10px 16px;
       transition: opacity 0.15s, background 0.15s, transform 0.1s;
+      font-family: "EB Garamond", -apple-system, BlinkMacSystemFont, "Noto Sans TC", serif;
+
     }
 
     button:active { opacity: 0.85; transform: scale(0.98); }
@@ -307,6 +314,7 @@
       border: 1px solid transparent;
       transition: all 0.15s;
       user-select: none;
+      font-family: "Charis SIL", serif;
     }
 
     .tag-chip:hover { border-color: #cbd5e1; }
@@ -458,7 +466,7 @@
        GAME SHELL (SPELLING BAT & MULTIPLE CHOICES)
        =========================== */
     .game-shell {
-      font-family: "Amarante", -apple-system, BlinkMacSystemFont, "Noto Sans TC", serif;
+      font-family: "EB Garamond", -apple-system, BlinkMacSystemFont, "Noto Sans TC", serif;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 18px;
@@ -482,7 +490,7 @@
       color: var(--muted);
       font-size: 0.95rem;
       margin-bottom: 22px;
-      font-family: "Constantia", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-family: "EB Garamond", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     }
 
     .game-card {
@@ -502,7 +510,7 @@
       text-transform: uppercase;
       letter-spacing: 0.05em;
       margin-bottom: 10px;
-      font-family: "Constantia", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-family: "EB Garamond", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     }
 
     .game-count-row {
@@ -514,7 +522,7 @@
 
     .game-count-row input[type="number"] {
       max-width: 110px;
-      font-family: "Amarante", serif;
+      font-family: "EB Garamond", serif;
       font-size: 1.25rem;
       font-weight: 400;
       text-align: center;
@@ -546,7 +554,7 @@
       border-radius: 12px;
       padding: 14px 16px;
       margin-bottom: 18px;
-      font-family: "Constantia", -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+      font-family: "EB Garamond", -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
       font-size: 1rem;
       color: var(--text);
       min-height: 54px;
@@ -595,7 +603,7 @@
       color: var(--muted);
       letter-spacing: 0.04em;
       text-transform: uppercase;
-      font-family: "Constantia", -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: "EB Garamond", -apple-system, BlinkMacSystemFont, sans-serif;
     }
 
     /* Typing animation display (inspired by CSS typewriter cursor effect) */
@@ -687,7 +695,7 @@
 
     .game-next-btn {
       margin-top: 14px;
-      font-family: "Amarante", serif;
+      font-family: "EB Garamond", sans-serif;
       font-size: 1.1rem;
       font-weight: 400;
       letter-spacing: 0.03em;
@@ -711,7 +719,7 @@
     }
 
     .mc-word-banner {
-      font-family: "Amarante", serif;
+      font-family: "Charis SIL", serif;
       font-size: clamp(2rem, 7vw, 3.2rem);
       font-weight: 400;
       letter-spacing: 0.03em;
@@ -992,7 +1000,7 @@
           <label class="game-field-label" for="gameCountInput">Number of random words</label>
           <div class="game-count-row">
             <input type="number" id="gameCountInput" min="1" max="500" value="10" />
-            <span id="gameAvailableCount" style="font-size:0.88rem;color:var(--muted);font-family:-apple-system,sans-serif;"></span>
+            <span id="gameAvailableCount" style="font-size:0.88rem;color:var(--muted); font-family: "Charis SIL", serif;"></span>
           </div>
 
           <div class="game-field-label">Pick a tag</div>
@@ -1087,7 +1095,7 @@
           <label class="game-field-label" for="mcCountInput">Number of random words</label>
           <div class="game-count-row">
             <input type="number" id="mcCountInput" min="1" max="500" value="10" />
-            <span id="mcAvailableCount" style="font-size:0.88rem;color:var(--muted);font-family:-apple-system,sans-serif;"></span>
+            <span id="mcAvailableCount" style="font-size:0.88rem;color:var(--muted); font-family: "Charis SIL", serif;"></span>
           </div>
 
           <div class="game-field-label">Definition language</div>
