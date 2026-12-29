@@ -1030,7 +1030,7 @@
     <button type="button" class="nav-item active" data-view="bankView">📚 Word Bank</button>
     <button type="button" class="nav-item" data-view="gameView">🦇 Spelling Bat</button>
     <button type="button" class="nav-item" data-view="mcView">🎯 Multiple Choices</button>
-    <button type="button" class="nav-item" data-view="synView">🦇 Echo Synonyms</button>
+    <button type="button" class="nav-item" data-view="synView">🪞 Echo Synonyms</button>
     <div class="sidebar-theme">
       <span class="sidebar-theme-label">Theme</span>
       <div class="theme-swatches">
@@ -1235,8 +1235,8 @@
 
       <!-- Setup Screen -->
       <div id="synSetup">
-        <div class="game-title">🦇 Echo Synonyms</div>
-        <div class="game-subtitle">Read three echoing synonyms, then type the word — keep your hands on the keyboard!</div>
+        <div class="game-title">🪞 Echo Synonyms</div>
+        <div class="game-subtitle">Match three echoing synonyms to the right word out of four!</div>
 
         <div class="game-card">
           <label class="game-field-label" for="synCountInput">Number of random words</label>
@@ -1260,35 +1260,19 @@
           <span>Loading synonyms...</span>
         </div>
 
-        <div class="game-def-box" id="synMetaBox" style="min-height:auto; padding:10px 14px;">
+        <div class="game-def-box" id="synMetaBox" style="min-height:auto; padding:10px 14px; display:none;">
           <div id="synPosLine" style="font-size:0.95rem; color:var(--muted);"></div>
         </div>
 
-        <div class="typing-stage" id="synTypingStage">
-          <div class="typing-visual" id="synTypingVisual">
-            <span id="synTypedText"></span><span class="typing-caret"></span>
-          </div>
-          <input
-            type="text"
-            id="synInput"
-            class="game-hidden-input"
-            autocomplete="off"
-            autocapitalize="none"
-            autocorrect="off"
-            spellcheck="false"
-            enterkeyhint="done"
-          />
-        </div>
-
-        <div class="game-correction" id="synCorrection"></div>
-        <div class="game-hint" id="synHint">Type the matching word and press Enter to check</div>
+        <div class="mc-options-grid" id="synOptionsGrid"></div>
+        <div class="game-hint" id="synHint">Tap the matching word</div>
 
         <button type="button" class="game-next-btn" id="synNextBtn">Next Word →</button>
       </div>
 
       <!-- Results Screen -->
       <div id="synResult" style="display:none;">
-        <div class="game-title">🦇 Round Complete!</div>
+        <div class="game-title">🪞 Round Complete!</div>
         <div class="game-subtitle" id="synResultSubtitle"></div>
 
         <div class="result-stats">
@@ -1486,6 +1470,8 @@
         renderList();
         renderGameTags();
         renderMcTags();
+        renderSynTags();
+        autoEnrichWords();
       } catch (err) {
         statusMsg.textContent = 'Could not load words. Check your API URL and deployment permissions.';
       }
@@ -2451,7 +2437,7 @@
     let synPool = [];
     let synRoundWords = [];
     let synIndex = 0;
-    let synChecked = false;
+    let synAnswered = false;
     let synRight = [];
     let synWrong = [];
     let synCount = 10;
@@ -2464,11 +2450,9 @@
     const synAvailableCount = document.getElementById('synAvailableCount');
     const synProgress = document.getElementById('synProgress');
     const synCluesBox = document.getElementById('synCluesBox');
+    const synMetaBox = document.getElementById('synMetaBox');
     const synPosLine = document.getElementById('synPosLine');
-    const synTypingVisual = document.getElementById('synTypingVisual');
-    const synTypedText = document.getElementById('synTypedText');
-    const synInput = document.getElementById('synInput');
-    const synCorrection = document.getElementById('synCorrection');
+    const synOptionsGrid = document.getElementById('synOptionsGrid');
     const synHint = document.getElementById('synHint');
     const synNextBtn = document.getElementById('synNextBtn');
 
@@ -2495,18 +2479,10 @@
       synAvailableCount.textContent = `${pool.length} word${pool.length === 1 ? '' : 's'} available`;
     }
 
-    function focusSynInput() {
-      setTimeout(() => {
-        if (synPlay.style.display !== 'none') {
-          synInput.focus();
-        }
-      }, 20);
-    }
-
     function startSynNewRound() {
       synPool = getFilteredPool(synSelectedTag);
-      if (synPool.length === 0) {
-        alert('No words found for the selected tag. Add some words first!');
+      if (synPool.length < 4) {
+        alert('Need at least 4 words for Echo Synonyms. Try picking "All" or adding more words!');
         return;
       }
       const requested = parseInt(synCountInput.value, 10) || 10;
@@ -2526,71 +2502,104 @@
     }
 
     async function showCurrentSynWord() {
-      const item = synRoundWords[synIndex];
-      synChecked = false;
-      synInput.value = '';
-      synTypedText.textContent = '';
-      synTypingVisual.className = 'typing-visual';
-      synCorrection.textContent = '';
+      const targetItem = synRoundWords[synIndex];
+      synAnswered = false;
       synNextBtn.classList.remove('show');
-      synHint.textContent = 'Type the matching word and press Enter to check';
+      synHint.textContent = 'Tap the matching word';
       synProgress.textContent = `Word ${synIndex + 1} / ${synRoundWords.length}`;
 
+      // Build 4 word choices (1 correct + 3 distractors)
+      const distractorCandidates = words.filter(w =>
+        w.id !== targetItem.id &&
+        w.word &&
+        w.word.trim().toLowerCase() !== String(targetItem.word || '').trim().toLowerCase()
+      );
+      const distractors = shuffle(distractorCandidates).slice(0, 3).map(w => ({
+        word: w.word,
+        isCorrect: false
+      }));
+      const options = shuffle([
+        { word: targetItem.word, isCorrect: true },
+        ...distractors
+      ]);
+
+      const shapes = ['▲', '◆', '●', '■'];
+      synOptionsGrid.innerHTML = '';
+      options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `mc-option-btn c${idx}`;
+        btn.innerHTML = `<span class="mc-shape">${shapes[idx]}</span><span style="font-family: 'Charis SIL', serif; font-size: 1.15rem;">${escapeHtml(opt.word)}</span>`;
+        btn.onclick = () => selectSynOption(btn, opt.isCorrect, targetItem);
+        synOptionsGrid.appendChild(btn);
+      });
+
       function renderClues() {
-        const list = parseListField(item.synonyms).slice(0, 3);
-        const posShort = formatPosShort(item.pos);
-        synPosLine.innerHTML = posShort
-          ? `<span class="pos-inline">${escapeHtml(posShort)}</span>` + (item.zh ? ` ${escapeHtml(item.zh)}` : '')
-          : (item.zh ? escapeHtml(item.zh) : 'Guess the word from its synonyms');
+        const list = parseListField(targetItem.synonyms).slice(0, 3);
+        const posShort = formatPosShort(targetItem.pos);
+        const posHtml = posShort ? `<span class="pos-inline">${escapeHtml(posShort)}</span>` : '';
 
         if (list.length > 0) {
+          // Synonyms exist: show synonyms ONLY, DO NOT show Chinese meaning
           synCluesBox.innerHTML = list.map(s => `<span class="game-syn-chip">${escapeHtml(s)}</span>`).join('');
+          synCluesBox.style.display = 'flex';
+          synMetaBox.style.display = 'none';
+          synPosLine.innerHTML = '';
         } else {
-          synCluesBox.innerHTML = '<span style="color:var(--muted);">No synonyms found for this word yet — use the hint below!</span>';
+          // No synonyms: show Chinese meaning fallback (with POS if available)
+          synCluesBox.innerHTML = '';
+          synCluesBox.style.display = 'none';
+          synMetaBox.style.display = 'flex';
+          synPosLine.innerHTML = posHtml + escapeHtml(targetItem.zh || '(No synonyms or Chinese meaning found)');
         }
       }
 
-      const existingSyns = parseListField(item.synonyms);
-      if (existingSyns.length >= 3) {
+      const existingSyns = parseListField(targetItem.synonyms);
+      if (existingSyns.length >= 1) {
         renderClues();
       } else {
+        synCluesBox.style.display = 'flex';
         synCluesBox.innerHTML = '<span style="color:var(--muted);">Listening for echoing synonyms...</span>';
-        const dict = await fetchDictionary(item.word);
-        if (synRoundWords[synIndex] !== item) return;
-        if (!item.synonyms && dict.synonyms) item.synonyms = dict.synonyms;
-        if (!item.pos && dict.pos) item.pos = dict.pos;
-        if (!item.inflections && dict.inflections) item.inflections = dict.inflections;
-        if (!item.en_def && dict.en_def) item.en_def = dict.en_def;
+        synMetaBox.style.display = 'none';
+        const dict = await fetchDictionary(targetItem.word);
+        if (synRoundWords[synIndex] !== targetItem) return;
+        if (!targetItem.synonyms && dict.synonyms) targetItem.synonyms = dict.synonyms;
+        if (!targetItem.pos && dict.pos) targetItem.pos = dict.pos;
+        if (!targetItem.inflections && dict.inflections) targetItem.inflections = dict.inflections;
+        if (!targetItem.en_def && dict.en_def) targetItem.en_def = dict.en_def;
         renderClues();
       }
-
-      focusSynInput();
     }
 
-    function checkCurrentSynWord() {
-      const item = synRoundWords[synIndex];
-      const guess = synInput.value.trim();
-      const target = String(item.word || '').trim();
-      const isCorrect = guess.toLowerCase() === target.toLowerCase();
+    function selectSynOption(clickedBtn, isCorrect, targetItem) {
+      if (synAnswered) return;
+      synAnswered = true;
 
-      synChecked = true;
-      synTypingVisual.classList.add('locked');
+      const allBtns = Array.from(synOptionsGrid.querySelectorAll('.mc-option-btn'));
+      const correctWord = String(targetItem.word || '').trim();
+
+      allBtns.forEach(btn => {
+        btn.disabled = true;
+        const txt = btn.querySelector('span:last-child').textContent.trim();
+        if (txt.toLowerCase() === correctWord.toLowerCase()) {
+          btn.classList.add('correct-choice');
+        } else if (btn === clickedBtn && !isCorrect) {
+          btn.classList.add('wrong-choice');
+        } else {
+          btn.classList.add('dimmed');
+        }
+      });
 
       if (isCorrect) {
-        synTypingVisual.classList.add('correct');
-        synCorrection.textContent = '';
-        synRight.push(item.word);
-        synHint.textContent = 'Correct! Press Enter for next word';
+        synRight.push(targetItem.word);
+        synHint.textContent = 'Correct!';
       } else {
-        synTypingVisual.classList.add('wrong');
-        synCorrection.textContent = target;
-        synWrong.push(item.word);
-        synHint.textContent = 'Press Enter for next word';
+        synWrong.push(targetItem.word);
+        synHint.textContent = 'Not quite — the highlighted answer is correct';
       }
 
       synNextBtn.textContent = (synIndex === synRoundWords.length - 1) ? 'See Results →' : 'Next Word →';
       synNextBtn.classList.add('show');
-      focusSynInput();
     }
 
     function goNextSynWord() {
@@ -2607,7 +2616,7 @@
       synResult.style.display = 'block';
 
       const total = synRoundWords.length;
-      document.getElementById('synResultSubtitle').textContent = `${synRight.length} out of ${total} guessed right`;
+      document.getElementById('synResultSubtitle').textContent = `${synRight.length} out of ${total} right`;
       document.getElementById('synResRightCount').textContent = synRight.length;
       document.getElementById('synResWrongCount').textContent = synWrong.length;
 
@@ -2619,7 +2628,7 @@
       const wrongList = document.getElementById('synResWrongList');
       wrongList.innerHTML = synWrong.length
         ? synWrong.map(w => `<span class="result-pill wrong">${escapeHtml(w)}</span>`).join('')
-        : '<span style="color:var(--success);font-size:0.9rem;">Perfect round! 🦇✨</span>';
+        : '<span style="color:var(--success);font-size:0.9rem;">Perfect round! 🪞✨</span>';
     }
 
     document.getElementById('startSynBtn').onclick = startSynNewRound;
@@ -2631,25 +2640,51 @@
       synSetup.style.display = 'block';
       renderSynTags();
     };
-    document.getElementById('synTypingStage').onclick = focusSynInput;
-
-    synInput.addEventListener('input', () => {
-      if (synChecked) return;
-      synTypedText.textContent = synInput.value;
-    });
-
-    synInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        if (!synChecked) {
-          checkCurrentSynWord();
-        } else {
-          goNextSynWord();
-        }
-      }
-    });
-
     synNextBtn.onclick = goNextSynWord;
+
+    /* ===========================
+       AUTO-ENRICH MISSING POS / DEF / SYNONYMS
+       =========================== */
+    let autoEnrichRunning = false;
+    async function autoEnrichWords() {
+      if (autoEnrichRunning) return;
+      autoEnrichRunning = true;
+      const missing = words.filter(w =>
+        w && w.word && (!w.pos || !w.en_def || !w.synonyms || !w.inflections)
+      );
+      for (let i = 0; i < missing.length; i++) {
+        const item = missing[i];
+        try {
+          const dict = await fetchDictionary(item.word);
+          let changed = false;
+          if (!item.en_def && dict.en_def) { item.en_def = dict.en_def; changed = true; }
+          if (!item.example && dict.example) { item.example = dict.example; changed = true; }
+          if (!item.audio && dict.audio) { item.audio = dict.audio; changed = true; }
+          if (!item.pos && dict.pos) { item.pos = dict.pos; changed = true; }
+          if (!item.inflections && dict.inflections) { item.inflections = dict.inflections; changed = true; }
+          if (!item.synonyms && dict.synonyms) { item.synonyms = dict.synonyms; changed = true; }
+          if (changed) {
+            renderList();
+            fetch(API_URL, {
+              method: 'POST',
+              body: JSON.stringify({
+                action: 'update',
+                id: item.id,
+                word: item.word,
+                zh: item.zh,
+                tags: item.tags,
+                en_def: item.en_def,
+                example: item.example,
+                audio: item.audio
+              })
+            }).catch(() => {});
+          }
+        } catch (e) {}
+        // Small pause to avoid rate-limiting the dictionary APIs
+        await new Promise(r => setTimeout(r, 250));
+      }
+      autoEnrichRunning = false;
+    }
 
     loadWords();
   </script>
