@@ -3,7 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Vocab Bank</title>
+  <title>Vocab Bank & Spelling Bat</title>
+  <link rel="icon" type="image/jpeg" href="icon.jpg" />
+  <link rel="apple-touch-icon" href="icon.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Space+Mono:wght@700&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #ffffff;
@@ -15,6 +20,9 @@
       --tag-bg: #eef2f6;
       --tag-text: #4a5568;
       --danger: #eb5757;
+      --success: #16a34a;
+      --success-bg: #f0fdf4;
+      --danger-bg: #fef2f2;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -24,26 +32,147 @@
       background: var(--bg);
       color: var(--text);
       line-height: 1.5;
-      padding: 20px 16px 80px;
+      padding: 18px 16px 80px;
       max-width: 780px;
       margin: 0 auto;
     }
 
-    header {
-      margin-bottom: 24px;
+    /* Top Header & Sidebar Trigger */
+    .top-bar {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 68px;
+      margin-bottom: 22px;
     }
 
-    header h1 {
-      font-size: 1.65rem;
+    .menu-btn {
+      position: absolute;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 0;
+      cursor: pointer;
+    }
+
+    .menu-btn span {
+      display: block;
+      width: 18px;
+      height: 2px;
+      background: var(--text);
+      border-radius: 2px;
+    }
+
+    .brand-icon {
+      width: 62px;
+      height: 62px;
+      border-radius: 16px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      display: block;
+    }
+
+    /* Sidebar Drawer */
+    .sidebar-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 15, 15, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 200;
+    }
+
+    .sidebar-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 260px;
+      max-width: 82vw;
+      height: 100vh;
+      background: #fff;
+      border-right: 1px solid var(--border);
+      padding: 20px 14px;
+      transform: translateX(-100%);
+      transition: transform 0.22s ease;
+      z-index: 210;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sidebar.open {
+      transform: translateX(0);
+    }
+
+    .sidebar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 6px 14px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 8px;
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
       font-weight: 700;
-      letter-spacing: -0.02em;
-      margin-bottom: 4px;
+      font-size: 1rem;
     }
 
-    header p {
-      font-size: 0.9rem;
-      color: var(--muted);
+    .sidebar-brand img {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      object-fit: cover;
     }
+
+    .nav-item {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      color: var(--text);
+      padding: 12px 14px;
+      border-radius: 9px;
+      font-size: 0.96rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-item:hover {
+      background: var(--surface);
+    }
+
+    .nav-item.active {
+      background: var(--text);
+      color: #fff;
+    }
+
+    /* Views */
+    .view-section { display: none; }
+    .view-section.active { display: block; }
 
     /* Add Word Form */
     .add-box {
@@ -63,7 +192,8 @@
       flex-wrap: wrap;
     }
 
-    input[type="text"] {
+    input[type="text"],
+    input[type="number"] {
       flex: 1;
       min-width: 140px;
       padding: 10px 12px;
@@ -76,7 +206,8 @@
       transition: border-color 0.15s;
     }
 
-    input[type="text"]:focus {
+    input[type="text"]:focus,
+    input[type="number"]:focus {
       border-color: var(--accent);
     }
 
@@ -87,10 +218,10 @@
       font-size: 0.9rem;
       font-weight: 500;
       padding: 10px 16px;
-      transition: opacity 0.15s, background 0.15s;
+      transition: opacity 0.15s, background 0.15s, transform 0.1s;
     }
 
-    button:active { opacity: 0.8; }
+    button:active { opacity: 0.85; transform: scale(0.98); }
 
     .btn-primary {
       background: var(--text);
@@ -101,6 +232,14 @@
       opacity: 0.5;
       cursor: wait;
     }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover { background: #efefec; }
 
     .btn-ghost {
       background: transparent;
@@ -147,6 +286,7 @@
       cursor: pointer;
       border: 1px solid transparent;
       transition: all 0.15s;
+      user-select: none;
     }
 
     .tag-chip:hover { border-color: #cbd5e1; }
@@ -206,7 +346,7 @@
       align-items: center;
       justify-content: center;
       padding: 16px;
-      z-index: 100;
+      z-index: 150;
     }
 
     .modal-backdrop.open { display: flex; }
@@ -293,30 +433,449 @@
     }
 
     .edit-form.open { display: flex; }
+
+    /* ===========================
+       SPELLING BAT GAME STYLES
+       =========================== */
+    .game-shell {
+      font-family: "Fredoka", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 26px 20px;
+      text-align: center;
+    }
+
+    .game-title {
+      font-size: 2.1rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .game-subtitle {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-bottom: 22px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    .game-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 18px;
+      margin-bottom: 18px;
+      text-align: left;
+    }
+
+    .game-field-label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 10px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    .game-count-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .game-count-row input[type="number"] {
+      max-width: 110px;
+      font-family: "Fredoka", sans-serif;
+      font-size: 1.2rem;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .game-start-btn {
+      font-family: "Fredoka", sans-serif;
+      font-size: 1.15rem;
+      font-weight: 600;
+      padding: 13px 28px;
+      border-radius: 12px;
+      background: var(--text);
+      color: #fff;
+      width: 100%;
+      max-width: 280px;
+    }
+
+    .game-progress {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+      font-family: "Space Mono", monospace;
+    }
+
+    .game-def-box {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+      font-size: 1rem;
+      color: var(--text);
+      min-height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.45;
+    }
+
+    .bat-sound-btn {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      background: #fff;
+      border: 2px solid var(--border);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+      font-size: 2.3rem;
+      margin-bottom: 18px;
+      transition: transform 0.12s, border-color 0.15s;
+    }
+
+    .bat-sound-btn:hover {
+      border-color: var(--text);
+      transform: scale(1.04);
+    }
+
+    .bat-sound-btn span {
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    /* Typing animation display (inspired by CSS typewriter cursor effect) */
+    .typing-stage {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 8px 0 14px;
+      cursor: text;
+    }
+
+    .typing-visual {
+      font-family: "Space Mono", "Fredoka", monospace;
+      font-size: clamp(1.85rem, 6.2vw, 3rem);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      min-height: 1.4em;
+      padding: 6px 12px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      word-break: break-word;
+      max-width: 100%;
+      flex-wrap: wrap;
+      color: var(--text);
+      transition: color 0.18s ease, background 0.18s ease;
+    }
+
+    .typing-visual.correct {
+      color: var(--success);
+      background: var(--success-bg);
+    }
+
+    .typing-visual.wrong {
+      color: var(--danger);
+      background: var(--danger-bg);
+    }
+
+    .typing-caret {
+      display: inline-block;
+      width: 3px;
+      height: 1.05em;
+      background: var(--text);
+      margin-left: 3px;
+      border-radius: 2px;
+      animation: blink-caret 0.75s step-end infinite;
+    }
+
+    .typing-visual.locked .typing-caret {
+      display: none;
+    }
+
+    @keyframes blink-caret {
+      from, to { opacity: 1; }
+      50% { opacity: 0; }
+    }
+
+    /* Invisible input that stays focused for zero-click typing */
+    .game-hidden-input {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      border: none;
+      outline: none;
+      font-size: 16px;
+      cursor: text;
+    }
+
+    .game-correction {
+      font-family: "Space Mono", monospace;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--success);
+      margin-top: 6px;
+      min-height: 1.5em;
+    }
+
+    .game-hint {
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    .game-next-btn {
+      margin-top: 14px;
+      font-family: "Fredoka", sans-serif;
+      font-size: 1.05rem;
+      font-weight: 600;
+      padding: 12px 24px;
+      background: var(--text);
+      color: #fff;
+      border-radius: 10px;
+      display: none;
+    }
+
+    .game-next-btn.show {
+      display: inline-block;
+    }
+
+    /* Game Results */
+    .result-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .stat-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .stat-num {
+      font-size: 2rem;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    .stat-num.right { color: var(--success); }
+    .stat-num.wrong { color: var(--danger); }
+
+    .stat-label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      margin-top: 2px;
+    }
+
+    .result-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .result-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-family: "Space Mono", monospace;
+    }
+
+    .result-pill.right {
+      background: var(--success-bg);
+      color: var(--success);
+      border: 1px solid #bbf7d0;
+    }
+
+    .result-pill.wrong {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid #fecaca;
+    }
+
+    .result-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    @media (min-width: 560px) {
+      .result-actions {
+        flex-direction: row;
+        justify-content: center;
+      }
+    }
   </style>
 </head>
 <body>
 
-  <header>
-    <h1>Vocab Bank</h1>
-    <p>Personal dictionary synced with Google Sheets</p>
+  <!-- Top Bar with Sidebar Button & Centered Website Icon -->
+  <header class="top-bar">
+    <button type="button" class="menu-btn" id="menuBtn" aria-label="Open menu">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+    <img src="icon.jpg" alt="Vocab Bank" class="brand-icon" />
   </header>
 
-  <form class="add-box" id="addForm">
-    <div class="input-row">
-      <input type="text" id="newWord" placeholder="Enter a new word (e.g. sagacious)" required />
-      <input type="text" id="newTags" placeholder="Tags (e.g. #fahrenheit451)" />
-      <button type="submit" class="btn-primary" id="addBtn">Add</button>
+  <!-- Sidebar Navigation -->
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+  <nav class="sidebar" id="sidebar" aria-label="Main navigation">
+    <div class="sidebar-header">
+      <div class="sidebar-brand">
+        <img src="icon.jpg" alt="Icon" />
+        <span>Menu</span>
+      </div>
+      <button type="button" class="btn-ghost" id="closeSidebarBtn" aria-label="Close menu">✕</button>
     </div>
-  </form>
+    <button type="button" class="nav-item active" data-view="bankView">📚 Word Bank</button>
+    <button type="button" class="nav-item" data-view="gameView">🦇 Spelling Bat</button>
+  </nav>
 
-  <div class="controls">
-    <input type="text" id="searchInput" placeholder="Search words or Chinese meaning..." />
-    <div class="tag-bar" id="tagBar"></div>
-  </div>
+  <!-- WORD BANK VIEW -->
+  <section id="bankView" class="view-section active">
+    <form class="add-box" id="addForm">
+      <div class="input-row">
+        <input type="text" id="newWord" placeholder="Enter a new word (e.g. sagacious)" required />
+        <input type="text" id="newTags" placeholder="Tags (e.g. #fahrenheit451)" />
+        <button type="submit" class="btn-primary" id="addBtn">Add</button>
+      </div>
+    </form>
 
-  <div class="status" id="statusMsg">Loading words...</div>
-  <div class="vocab-list" id="vocabList"></div>
+    <div class="controls">
+      <input type="text" id="searchInput" placeholder="Search words or Chinese meaning..." />
+      <div class="tag-bar" id="tagBar"></div>
+    </div>
+
+    <div class="status" id="statusMsg">Loading words...</div>
+    <div class="vocab-list" id="vocabList"></div>
+  </section>
+
+  <!-- SPELLING BAT GAME VIEW -->
+  <section id="gameView" class="view-section">
+    <div class="game-shell">
+
+      <!-- Setup Screen -->
+      <div id="gameSetup">
+        <div class="game-title">🦇 Spelling Bat</div>
+        <div class="game-subtitle">Listen, type, hit Enter — keep your hands on the keyboard!</div>
+
+        <div class="game-card">
+          <label class="game-field-label" for="gameCountInput">Number of random words</label>
+          <div class="game-count-row">
+            <input type="number" id="gameCountInput" min="1" max="500" value="10" />
+            <span id="gameAvailableCount" style="font-size:0.88rem;color:var(--muted);font-family:-apple-system,sans-serif;"></span>
+          </div>
+
+          <div class="game-field-label">Pick a tag</div>
+          <div class="tag-bar" id="gameTagBar"></div>
+        </div>
+
+        <button type="button" class="game-start-btn" id="startGameBtn">Start Game</button>
+      </div>
+
+      <!-- Playing Screen -->
+      <div id="gamePlay" style="display:none;">
+        <div class="game-progress" id="gameProgress">Word 1 / 10</div>
+
+        <div class="game-def-box" id="gameDefBox">Loading definition...</div>
+
+        <button type="button" class="bat-sound-btn" id="batSoundBtn" title="Play pronunciation again">
+          🦇
+          <span>Replay</span>
+        </button>
+
+        <div class="typing-stage" id="typingStage">
+          <div class="typing-visual" id="typingVisual">
+            <span id="typedText"></span><span class="typing-caret"></span>
+          </div>
+          <input
+            type="text"
+            id="gameInput"
+            class="game-hidden-input"
+            autocomplete="off"
+            autocapitalize="none"
+            autocorrect="off"
+            spellcheck="false"
+            enterkeyhint="done"
+          />
+        </div>
+
+        <div class="game-correction" id="gameCorrection"></div>
+        <div class="game-hint" id="gameHint">Type the word and press Enter to check</div>
+
+        <button type="button" class="game-next-btn" id="gameNextBtn">Next Word →</button>
+      </div>
+
+      <!-- Results Screen -->
+      <div id="gameResult" style="display:none;">
+        <div class="game-title">🦇 Round Complete!</div>
+        <div class="game-subtitle" id="resultSubtitle"></div>
+
+        <div class="result-stats">
+          <div class="stat-card">
+            <div class="stat-num right" id="resRightCount">0</div>
+            <div class="stat-label">Spelled Right</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-num wrong" id="resWrongCount">0</div>
+            <div class="stat-label">Spelled Wrong</div>
+          </div>
+        </div>
+
+        <div class="game-card" id="resRightCard">
+          <div class="game-field-label" style="color:var(--success);">Correct Words</div>
+          <div class="result-list" id="resRightList"></div>
+        </div>
+
+        <div class="game-card" id="resWrongCard">
+          <div class="game-field-label" style="color:var(--danger);">Words to Practice</div>
+          <div class="result-list" id="resWrongList"></div>
+        </div>
+
+        <div class="result-actions">
+          <button type="button" class="btn-secondary" id="playAgainSameBtn">Play the Round Again</button>
+          <button type="button" class="btn-primary" id="startNewRoundBtn">Start a New Round</button>
+          <button type="button" class="btn-ghost" id="backToSetupBtn">Back to Spelling Bat</button>
+        </div>
+      </div>
+
+    </div>
+  </section>
 
   <!-- Detail / Edit Modal -->
   <div class="modal-backdrop" id="modalBackdrop">
@@ -403,6 +962,38 @@
     const viewMode = document.getElementById('viewMode');
     const editForm = document.getElementById('editForm');
 
+    // Sidebar elements
+    const menuBtn = document.getElementById('menuBtn');
+    const closeSidebarBtn = document.getElementById('closeSidebarBtn');
+    const sidebar = document.getElementById('sidebar');
+    const sidebarBackdrop = document.getElementById('sidebarBackdrop');
+    const navItems = document.querySelectorAll('.nav-item');
+
+    function openSidebar() {
+      sidebar.classList.add('open');
+      sidebarBackdrop.classList.add('open');
+    }
+
+    function closeSidebar() {
+      sidebar.classList.remove('open');
+      sidebarBackdrop.classList.remove('open');
+    }
+
+    function switchView(viewId) {
+      document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
+      document.getElementById(viewId).classList.add('active');
+      navItems.forEach(btn => btn.classList.toggle('active', btn.dataset.view === viewId));
+      closeSidebar();
+      if (viewId === 'gameView') {
+        renderGameTags();
+      }
+    }
+
+    menuBtn.onclick = openSidebar;
+    closeSidebarBtn.onclick = closeSidebar;
+    sidebarBackdrop.onclick = closeSidebar;
+    navItems.forEach(btn => btn.addEventListener('click', () => switchView(btn.dataset.view)));
+
     async function loadWords() {
       if (API_URL === 'YOUR_APPS_SCRIPT_URL_HERE') {
         statusMsg.textContent = 'Please paste your Google Apps Script URL into index.html first.';
@@ -415,6 +1006,7 @@
         words.reverse(); // newest first
         renderTags();
         renderList();
+        renderGameTags();
       } catch (err) {
         statusMsg.textContent = 'Could not load words. Check your API URL and deployment permissions.';
       }
@@ -487,10 +1079,9 @@
         .trim();
     }
 
-        function extractMwExample(node) {
+    function extractMwExample(node) {
       if (!node) return '';
       if (Array.isArray(node)) {
-        // Handle MW ["vis", [{ "t": "..." }]] pairs
         if (node.length >= 2 && node[0] === 'vis' && Array.isArray(node[1])) {
           const first = node[1].find(v => v && v.t);
           if (first) return cleanMwMarkup(first.t);
@@ -580,7 +1171,6 @@
       }
     }
 
-    // Fetch English definition, example & audio (Merriam-Webster first, then fallback)
     async function fetchDictionary(word) {
       try {
         const mw = await fetchMerriamWebster(word);
@@ -595,6 +1185,24 @@
         // Fall through to Free Dictionary API
       }
       return fetchFreeDictionary(word);
+    }
+
+    function speakWord(item) {
+      if (!item) return;
+      const speakFallback = () => {
+        if ('speechSynthesis' in window) {
+          speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(item.word);
+          u.lang = 'en-US';
+          speechSynthesis.speak(u);
+        }
+      };
+      if (item.audio) {
+        const audio = new Audio(item.audio);
+        audio.play().catch(speakFallback);
+      } else {
+        speakFallback();
+      }
     }
 
     addForm.addEventListener('submit', async (e) => {
@@ -615,7 +1223,7 @@
           body: JSON.stringify({
             action: 'add',
             word,
-            zh: '', // let Google Sheets =GOOGLETRANSLATE fill it
+            zh: '',
             tags,
             en_def: dict.en_def,
             example: dict.example,
@@ -637,6 +1245,7 @@
         document.getElementById('newTags').value = '';
         renderTags();
         renderList();
+        renderGameTags();
       } catch {
         alert('Error saving word. Please try again.');
       } finally {
@@ -747,24 +1356,7 @@
 
     document.getElementById('closeModal').onclick = closeModal;
     modalBackdrop.onclick = (e) => { if (e.target === modalBackdrop) closeModal(); };
-
-    // Audio pronunciation (uses dictionary audio or browser voice fallback)
-    document.getElementById('mAudioBtn').onclick = () => {
-      if (!currentItem) return;
-      const speakFallback = () => {
-        if ('speechSynthesis' in window) {
-          const u = new SpeechSynthesisUtterance(currentItem.word);
-          u.lang = 'en-US';
-          speechSynthesis.speak(u);
-        }
-      };
-      if (currentItem.audio) {
-        const audio = new Audio(currentItem.audio);
-        audio.play().catch(speakFallback);
-      } else {
-        speakFallback();
-      }
-    };
+    document.getElementById('mAudioBtn').onclick = () => speakWord(currentItem);
 
     // Edit
     document.getElementById('editBtn').onclick = () => {
@@ -805,6 +1397,7 @@
       saveBtn.textContent = 'Save';
       renderTags();
       renderList();
+      renderGameTags();
       openModal(currentItem);
     };
 
@@ -819,9 +1412,232 @@
       closeModal();
       renderTags();
       renderList();
+      renderGameTags();
     };
 
     searchInput.addEventListener('input', renderList);
+
+    /* ===========================
+       SPELLING BAT GAME LOGIC
+       =========================== */
+    let gameSelectedTag = 'ALL';
+    let gamePool = [];
+    let gameRoundWords = [];
+    let gameIndex = 0;
+    let gameChecked = false;
+    let gameRight = [];
+    let gameWrong = [];
+    let gameCount = 10;
+
+    const gameSetup = document.getElementById('gameSetup');
+    const gamePlay = document.getElementById('gamePlay');
+    const gameResult = document.getElementById('gameResult');
+    const gameTagBar = document.getElementById('gameTagBar');
+    const gameCountInput = document.getElementById('gameCountInput');
+    const gameAvailableCount = document.getElementById('gameAvailableCount');
+    const gameProgress = document.getElementById('gameProgress');
+    const gameDefBox = document.getElementById('gameDefBox');
+    const batSoundBtn = document.getElementById('batSoundBtn');
+    const typingVisual = document.getElementById('typingVisual');
+    const typedText = document.getElementById('typedText');
+    const gameInput = document.getElementById('gameInput');
+    const gameCorrection = document.getElementById('gameCorrection');
+    const gameHint = document.getElementById('gameHint');
+    const gameNextBtn = document.getElementById('gameNextBtn');
+
+    function getFilteredGamePool() {
+      return words.filter(w => {
+        if (!w.word || !w.word.trim()) return false;
+        if (gameSelectedTag === 'ALL') return true;
+        const tags = parseTags(w.tags).map(t => t.toLowerCase());
+        return tags.includes(gameSelectedTag);
+      });
+    }
+
+    function renderGameTags() {
+      const allTags = new Set();
+      words.forEach(w => parseTags(w.tags).forEach(t => allTags.add(t.toLowerCase())));
+
+      gameTagBar.innerHTML = '';
+      const allBtn = document.createElement('span');
+      allBtn.className = 'tag-chip' + (gameSelectedTag === 'ALL' ? ' active' : '');
+      allBtn.textContent = `All (${words.length})`;
+      allBtn.onclick = () => { gameSelectedTag = 'ALL'; renderGameTags(); };
+      gameTagBar.appendChild(allBtn);
+
+      Array.from(allTags).sort().forEach(tag => {
+        const chip = document.createElement('span');
+        chip.className = 'tag-chip' + (gameSelectedTag === tag ? ' active' : '');
+        chip.textContent = tag;
+        chip.onclick = () => { gameSelectedTag = tag; renderGameTags(); };
+        gameTagBar.appendChild(chip);
+      });
+
+      const pool = getFilteredGamePool();
+      gameAvailableCount.textContent = `${pool.length} word${pool.length === 1 ? '' : 's'} available`;
+    }
+
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function focusGameInput() {
+      setTimeout(() => {
+        if (gamePlay.style.display !== 'none') {
+          gameInput.focus();
+        }
+      }, 20);
+    }
+
+    function startNewRound() {
+      gamePool = getFilteredGamePool();
+      if (gamePool.length === 0) {
+        alert('No words found for the selected tag. Add some words first!');
+        return;
+      }
+      const requested = parseInt(gameCountInput.value, 10) || 10;
+      gameCount = Math.max(1, Math.min(requested, gamePool.length));
+      gameRoundWords = shuffle(gamePool).slice(0, gameCount);
+      beginRound();
+    }
+
+    function beginRound() {
+      gameIndex = 0;
+      gameRight = [];
+      gameWrong = [];
+      gameSetup.style.display = 'none';
+      gameResult.style.display = 'none';
+      gamePlay.style.display = 'block';
+      showCurrentGameWord();
+    }
+
+    async function showCurrentGameWord() {
+      const item = gameRoundWords[gameIndex];
+      gameChecked = false;
+      gameInput.value = '';
+      typedText.textContent = '';
+      typingVisual.className = 'typing-visual';
+      gameCorrection.textContent = '';
+      gameNextBtn.classList.remove('show');
+      gameHint.textContent = 'Type the word and press Enter to check';
+      gameProgress.textContent = `Word ${gameIndex + 1} / ${gameRoundWords.length}`;
+
+      if (item.en_def) {
+        gameDefBox.textContent = item.en_def;
+      } else {
+        gameDefBox.textContent = 'Loading English definition...';
+      }
+
+      focusGameInput();
+      speakWord(item);
+
+      if (!item.en_def) {
+        const dict = await fetchDictionary(item.word);
+        if (gameRoundWords[gameIndex] !== item) return;
+        if (dict.en_def) item.en_def = dict.en_def;
+        if (!item.audio && dict.audio) item.audio = dict.audio;
+        gameDefBox.textContent = item.en_def || '(No English definition found — listen closely!)';
+      }
+    }
+
+    function checkCurrentWord() {
+      const item = gameRoundWords[gameIndex];
+      const guess = gameInput.value.trim();
+      const target = String(item.word || '').trim();
+      const isCorrect = guess.toLowerCase() === target.toLowerCase();
+
+      gameChecked = true;
+      typingVisual.classList.add('locked');
+
+      if (isCorrect) {
+        typingVisual.classList.add('correct');
+        gameCorrection.textContent = '';
+        gameRight.push(item.word);
+        gameHint.textContent = 'Correct! Press Enter for next word';
+      } else {
+        typingVisual.classList.add('wrong');
+        gameCorrection.textContent = target;
+        gameWrong.push(item.word);
+        gameHint.textContent = 'Press Enter for next word';
+      }
+
+      gameNextBtn.textContent = (gameIndex === gameRoundWords.length - 1) ? 'See Results →' : 'Next Word →';
+      gameNextBtn.classList.add('show');
+      focusGameInput();
+    }
+
+    function goNextWord() {
+      if (gameIndex < gameRoundWords.length - 1) {
+        gameIndex++;
+        showCurrentGameWord();
+      } else {
+        showGameResults();
+      }
+    }
+
+    function showGameResults() {
+      gamePlay.style.display = 'none';
+      gameResult.style.display = 'block';
+
+      const total = gameRoundWords.length;
+      document.getElementById('resultSubtitle').textContent = `${gameRight.length} out of ${total} spelled right`;
+      document.getElementById('resRightCount').textContent = gameRight.length;
+      document.getElementById('resWrongCount').textContent = gameWrong.length;
+
+      const rightList = document.getElementById('resRightList');
+      rightList.innerHTML = gameRight.length
+        ? gameRight.map(w => `<span class="result-pill right">${escapeHtml(w)}</span>`).join('')
+        : '<span style="color:var(--muted);font-size:0.9rem;">None this round — keep going!</span>';
+
+      const wrongList = document.getElementById('resWrongList');
+      wrongList.innerHTML = gameWrong.length
+        ? gameWrong.map(w => `<span class="result-pill wrong">${escapeHtml(w)}</span>`).join('')
+        : '<span style="color:var(--success);font-size:0.9rem;">Perfect round! 🦇✨</span>';
+    }
+
+    document.getElementById('startGameBtn').onclick = startNewRound;
+    document.getElementById('playAgainSameBtn').onclick = beginRound;
+    document.getElementById('startNewRoundBtn').onclick = startNewRound;
+    document.getElementById('backToSetupBtn').onclick = () => {
+      gamePlay.style.display = 'none';
+      gameResult.style.display = 'none';
+      gameSetup.style.display = 'block';
+      renderGameTags();
+    };
+
+    batSoundBtn.onclick = () => {
+      speakWord(gameRoundWords[gameIndex]);
+      focusGameInput();
+    };
+
+    document.getElementById('typingStage').onclick = focusGameInput;
+
+    gameInput.addEventListener('input', () => {
+      if (gameChecked) {
+        // Ignore edits after checking
+        return;
+      }
+      typedText.textContent = gameInput.value;
+    });
+
+    gameInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        if (!gameChecked) {
+          checkCurrentWord();
+        } else {
+          goNextWord();
+        }
+      }
+    });
+
+    gameNextBtn.onclick = goNextWord;
+
     loadWords();
   </script>
 </body>
