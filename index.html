@@ -14,12 +14,29 @@
     :root {
       --bg: #ffffff;
       --surface: #f7f7f5;
+      --card-bg: #ffffff;
       --border: #e9e9e7;
       --text: #37352f;
       --muted: #787774;
       --accent: #2383e2;
       --tag-bg: #eef2f6;
       --tag-text: #4a5568;
+      --danger: #eb5757;
+      --success: #16a34a;
+      --success-bg: #f0fdf4;
+      --danger-bg: #fef2f2;
+    }
+
+    body.theme-violet {
+      --bg: #dcd5e5;
+      --surface: #eae4f0;
+      --card-bg: #f7f4fa;
+      --border: #b7a8bd;
+      --text: #090b0c;
+      --muted: #2f3559;
+      --accent: #7272b0;
+      --tag-bg: #dcd5e5;
+      --tag-text: #2f3559;
       --danger: #eb5757;
       --success: #16a34a;
       --success-bg: #f0fdf4;
@@ -109,7 +126,7 @@
       width: 260px;
       max-width: 82vw;
       height: 100vh;
-      background: #fff;
+      background: var(--card-bg);
       border-right: 1px solid var(--border);
       padding: 20px 14px;
       transform: translateX(-100%);
@@ -202,7 +219,7 @@
       padding: 10px 12px;
       border: 1px solid var(--border);
       border-radius: 7px;
-      background: #fff;
+      background: var(--card-bg);
       font-size: 0.95rem;
       color: var(--text);
       outline: none;
@@ -355,7 +372,7 @@
     .modal-backdrop.open { display: flex; }
 
     .modal {
-      background: #fff;
+      background: var(--card-bg);
       width: 100%;
       max-width: 480px;
       border-radius: 12px;
@@ -469,7 +486,7 @@
     }
 
     .game-card {
-      background: #fff;
+      background: var(--card-bg);
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 20px 18px;
@@ -524,7 +541,7 @@
     }
 
     .game-def-box {
-      background: #fff;
+      background: var(--card-bg);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 14px 16px;
@@ -559,7 +576,7 @@
       width: 96px;
       height: 96px;
       border-radius: 50%;
-      background: #fff;
+      background: var(--card-bg);
       border: 2px solid var(--border);
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
       font-size: 2.3rem;
@@ -699,7 +716,7 @@
       font-weight: 400;
       letter-spacing: 0.03em;
       color: var(--text);
-      background: #fff;
+      background: var(--card-bg);
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 20px 16px;
@@ -726,7 +743,7 @@
       font-weight: 600;
       padding: 18px 16px;
       border-radius: 12px;
-      color: #fff;
+      color: #37352f;
       text-align: left;
       line-height: 1.4;
       min-height: 76px;
@@ -743,10 +760,10 @@
       opacity: 0.94;
     }
 
-    .mc-option-btn.c0 { background: #e21b3c; }
-    .mc-option-btn.c1 { background: #1368ce; }
-    .mc-option-btn.c2 { background: #d89e00; }
-    .mc-option-btn.c3 { background: #26890c; }
+    .mc-option-btn.c0 { background: #B5C0D0; }
+    .mc-option-btn.c1 { background: #CCD3CA; }
+    .mc-option-btn.c2 { background: #F5E8DD; }
+    .mc-option-btn.c3 { background: #EED3D9; }
 
     .mc-option-btn.dimmed {
       opacity: 0.35;
@@ -779,7 +796,7 @@
     }
 
     .stat-card {
-      background: #fff;
+      background: var(--card-bg);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 14px;
@@ -840,6 +857,73 @@
         justify-content: center;
       }
     }
+
+    body.theme-violet .nav-item.active,
+    body.theme-violet .btn-primary,
+    body.theme-violet .tag-chip.active,
+    body.theme-violet .game-start-btn,
+    body.theme-violet .game-next-btn {
+      background: #2f3559;
+      color: #dcd5e5;
+    }
+
+    body.theme-violet .btn-secondary:hover {
+      background: #dcd5e5;
+    }
+
+    body.theme-violet .mc-option-btn {
+      color: #090b0c;
+    }
+
+    /* Sidebar Theme Switcher */
+    .sidebar-theme {
+      margin-top: auto;
+      padding: 14px 10px 6px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .sidebar-theme-label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 0.03em;
+    }
+
+    .theme-swatches {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .theme-circle {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      padding: 0;
+      border: 2px solid var(--border);
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+
+    .theme-circle:hover {
+      transform: scale(1.1);
+    }
+
+    .theme-circle.default-swatch {
+      background: #ffffff;
+    }
+
+    .theme-circle.violet-swatch {
+      background: #7272b0;
+    }
+
+    .theme-circle.active {
+      border-color: var(--text);
+      box-shadow: 0 0 0 2px var(--accent);
+    }
   </style>
 </head>
 <body>
@@ -867,6 +951,13 @@
     <button type="button" class="nav-item active" data-view="bankView">📚 Word Bank</button>
     <button type="button" class="nav-item" data-view="gameView">🦇 Spelling Bat</button>
     <button type="button" class="nav-item" data-view="mcView">🎯 Multiple Choices</button>
+    <div class="sidebar-theme">
+      <span class="sidebar-theme-label">Theme</span>
+      <div class="theme-swatches">
+        <button type="button" class="theme-circle default-swatch active" data-theme="default" aria-label="Default theme" title="Default"></button>
+        <button type="button" class="theme-circle violet-swatch" data-theme="violet" aria-label="Violet theme" title="Violet"></button>
+      </div>
+    </div>
   </nav>
 
   <!-- WORD BANK VIEW -->
@@ -1175,6 +1266,26 @@
     closeSidebarBtn.onclick = closeSidebar;
     sidebarBackdrop.onclick = closeSidebar;
     navItems.forEach(btn => btn.addEventListener('click', () => switchView(btn.dataset.view)));
+
+    // Theme switcher
+    const themeCircles = document.querySelectorAll('.theme-circle');
+    function applyTheme(theme) {
+      const isViolet = theme === 'violet';
+      document.body.classList.toggle('theme-violet', isViolet);
+      themeCircles.forEach(btn => btn.classList.toggle('active', btn.dataset.theme === (isViolet ? 'violet' : 'default')));
+      try {
+        localStorage.setItem('vocabat_theme', isViolet ? 'violet' : 'default');
+      } catch (e) {}
+    }
+
+    themeCircles.forEach(btn => {
+      btn.addEventListener('click', () => applyTheme(btn.dataset.theme));
+    });
+
+    try {
+      const savedTheme = localStorage.getItem('vocabat_theme');
+      if (savedTheme === 'violet') applyTheme('violet');
+    } catch (e) {}
 
     async function loadWords() {
       if (API_URL === 'YOUR_APPS_SCRIPT_URL_HERE') {
