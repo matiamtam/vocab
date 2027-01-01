@@ -1,0 +1,3299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VOCABAT</title>
+  <link rel="icon" type="image/jpeg" href="icon.jpg" />
+  <link rel="apple-touch-icon" href="icon.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amarante&family=Space+Mono:wght@700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..800;1,400..800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Charis+SIL:ital,wght@0,400;0,700;1,400;1,700&family=EB+Garamond:ital,wght@0,400..800;1,400..800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.cursors-4u.net/cursors/animated/flying-bat-5800d7f1-32.css" />
+  <style>
+
+    @font-face {
+      font-family: 'PxPlus_IBM_VGA8';
+      src: url('./PxPlus_IBM_VGA8.ttf') format('truetype');
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    :root {
+      --bg: #ffffff;
+      --surface: #f7f7f5;
+      --card-bg: #ffffff;
+      --border: #e9e9e7;
+      --text: #37352f;
+      --muted: #787774;
+      --accent: #2383e2;
+      --tag-bg: #eef2f6;
+      --tag-text: #4a5568;
+      --danger: #eb5757;
+      --success: #16a34a;
+      --success-bg: #f0fdf4;
+      --danger-bg: #fef2f2;
+    }
+
+    body.theme-violet {
+      --bg: #dcd5e5;
+      --surface: #eae4f0;
+      --card-bg: #f7f4fa;
+      --border: #b7a8bd;
+      --text: #090b0c;
+      --muted: #2f3559;
+      --accent: #7272b0;
+      --tag-bg: #dcd5e5;
+      --tag-text: #2f3559;
+      --danger: #eb5757;
+      --success: #16a34a;
+      --success-bg: #f0fdf4;
+      --danger-bg: #fef2f2;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 18px 16px 80px;
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    /* Top Header & Sidebar Trigger */
+    .top-bar {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 68px;
+      margin-bottom: 22px;
+    }
+
+    .menu-btn {
+      position: absolute;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 0;
+      cursor: pointer;
+    }
+
+    .menu-btn span {
+      display: block;
+      width: 18px;
+      height: 2px;
+      background: var(--text);
+      border-radius: 2px;
+    }
+
+    .brand-icon {
+      width: 62px;
+      height: 62px;
+      border-radius: 16px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      display: block;
+    }
+
+    /* Sidebar Drawer */
+    .sidebar-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 15, 15, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 200;
+    }
+
+    .sidebar-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 260px;
+      max-width: 82vw;
+      height: 100vh;
+      background: var(--card-bg);
+      border-right: 1px solid var(--border);
+      padding: 20px 14px;
+      transform: translateX(-100%);
+      transition: transform 0.22s ease;
+      z-index: 210;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sidebar.open {
+      transform: translateX(0);
+    }
+
+    .sidebar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 6px 14px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 8px;
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: "Amarante", serif;
+      font-weight: 400;
+      font-size: 1.25rem;
+      letter-spacing: 0.04em;
+    }
+
+    .sidebar-brand img {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      object-fit: cover;
+    }
+
+    .nav-item {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      color: var(--text);
+      padding: 12px 14px;
+      border-radius: 9px;
+      font-size: 0.96rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+     font-family: "PxPlus_IBM_VGA8", "Space Mono", monospace;
+    }
+
+    .nav-item:hover {
+      background: var(--surface);
+    }
+
+    .nav-item.active {
+      background: var(--text);
+      color: #fff;
+    }
+
+    /* Views */
+    .view-section { display: none; }
+    .view-section.active { display: block; }
+
+    /* Add Word Form */
+    .add-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    input[type="text"],
+    input[type="number"] {
+      flex: 1;
+      min-width: 140px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--card-bg);
+      font-size: 0.95rem;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s;
+      font-family: "EB Garamond", -apple-system, BlinkMacSystemFont, "Noto Sans TC", serif;
+
+    }
+
+    input[type="text"]:focus,
+    input[type="number"]:focus {
+      border-color: var(--accent);
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 7px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      padding: 10px 16px;
+      transition: opacity 0.15s, background 0.15s, transform 0.1s;
+      font-family: "EB Garamond", -apple-system, BlinkMacSystemFont, "Noto Sans TC", serif;
+
+    }
+
+    button:active { opacity: 0.85; transform: scale(0.98); }
+
+    .btn-primary {
+      background: var(--text);
+      color: #fff;
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: wait;
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover { background: #efefec; }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 10px;
+      font-size: 0.85rem;
+    }
+
+    .btn-ghost:hover {
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .btn-danger {
+      background: transparent;
+      color: var(--danger);
+      padding: 6px 10px;
+      font-size: 0.85rem;
+    }
+
+    .btn-danger:hover { background: #fdf2f2; }
+
+    /* Search & Tags */
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .tag-bar {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .tag-chip {
+      background: var(--tag-bg);
+      color: var(--tag-text);
+      font-size: 0.8rem;
+      padding: 4px 10px;
+      border-radius: 20px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s;
+      user-select: none;
+      font-family: "Charis SIL", serif;
+    }
+
+    .tag-chip:hover { border-color: #cbd5e1; }
+    .tag-chip.active {
+      background: var(--text);
+      color: #fff;
+    }
+
+    /* Word List Table */
+    .status {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .vocab-list {
+      border-top: 1px solid var(--border);
+    }
+
+    .vocab-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 13px 8px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      align-items: center;
+      transition: background 0.12s;
+    }
+
+    .vocab-row:hover {
+      background: var(--surface);
+    }
+
+    .word-cell {
+      font-weight: 600;
+      font-size: 1rem;
+      word-break: break-word;
+    }
+
+    .zh-cell {
+      font-size: 0.95rem;
+      color: #4b5563;
+      text-align: right;
+    }
+
+    @media (min-width: 600px) {
+      .zh-cell { text-align: left; }
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 15, 15, 0.35);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 150;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--card-bg);
+      width: 100%;
+      max-width: 480px;
+      border-radius: 12px;
+      padding: 22px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 14px;
+    }
+
+    .modal-word {
+      font-size: 1.5rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .audio-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      width: 34px;
+      height: 34px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      font-size: 1rem;
+    }
+
+    .detail-block {
+      margin-bottom: 14px;
+    }
+
+    .detail-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+
+    .detail-value {
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+
+    .detail-example {
+      font-style: italic;
+      color: #4b5563;
+      background: var(--surface);
+      padding: 8px 12px;
+      border-radius: 6px;
+      border-left: 3px solid var(--border);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .edit-form {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .edit-form.open { display: flex; }
+
+    /* ===========================
+       GAME SHELL (SPELLING BAT & MULTIPLE CHOICES)
+       =========================== */
+    .game-shell {
+      font-family: "EB Garamond", -apple-system, BlinkMacSystemFont, "Noto Sans TC", serif;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 26px 20px;
+      text-align: center;
+    }
+
+    .game-title {
+      font-family: "PxPlus_IBM_VGA8", "Space Mono", monospace;
+      font-size: 2.3rem;
+      font-weight: 400;
+      letter-spacing: 0.03em;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .game-subtitle {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-bottom: 22px;
+      font-family: "PxPlus_IBM_VGA8", "Space Mono", monospace;
+    }
+
+    .game-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 18px;
+      margin-bottom: 18px;
+      text-align: left;
+    }
+
+    .game-field-label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 400;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 10px;
+      font-family: "PxPlus_IBM_VGA8", "Space Mono", monospace;
+    }
+
+    .game-count-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .game-count-row input[type="number"] {
+      max-width: 110px;
+      font-family: "EB Garamond", serif;
+      font-size: 1.25rem;
+      font-weight: 400;
+      text-align: center;
+    }
+
+    .game-start-btn {
+      font-family: "PxPlus_IBM_VGA8", "Space Mono", monospace;
+      font-size: 1.25rem;
+      font-weight: 400;
+      letter-spacing: 0.03em;
+      padding: 13px 28px;
+      border-radius: 12px;
+      background: var(--text);
+      color: #fff;
+      width: 100%;
+      max-width: 280px;
+    }
+
+    .game-progress {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+      font-family: "Space Mono", monospace;
+    }
+
+    .game-def-box {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      font-family: "EB Garamond", -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+      font-size: 1rem;
+      color: var(--text);
+      min-height: 54px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      line-height: 1.45;
+    }
+
+    .game-zh-def {
+      color: var(--muted);
+      font-size: 0.98rem;
+      font-weight: 500;
+      border-top: 1px dashed var(--border);
+      padding-top: 6px;
+      width: 100%;
+    }
+
+    .bat-sound-btn {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      background: var(--card-bg);
+      border: 2px solid var(--border);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+      font-size: 2.3rem;
+      margin-bottom: 18px;
+      transition: transform 0.12s, border-color 0.15s;
+    }
+
+    .bat-sound-btn:hover {
+      border-color: var(--text);
+      transform: scale(1.04);
+    }
+
+    .bat-sound-btn span {
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      font-family: "EB Garamond", -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    /* Typing animation display (inspired by CSS typewriter cursor effect) */
+    .typing-stage {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 8px 0 14px;
+      cursor: text;
+    }
+
+    .typing-visual {
+      font-family: "Space Mono", "Amarante", monospace;
+      font-size: clamp(1.85rem, 6.2vw, 3rem);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      min-height: 1.4em;
+      padding: 6px 12px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      word-break: break-word;
+      max-width: 100%;
+      flex-wrap: wrap;
+      color: var(--text);
+      transition: color 0.18s ease, background 0.18s ease;
+    }
+
+    .typing-visual.correct {
+      color: var(--success);
+      background: var(--success-bg);
+    }
+
+    .typing-visual.wrong {
+      color: var(--danger);
+      background: var(--danger-bg);
+    }
+
+    .typing-caret {
+      display: inline-block;
+      width: 3px;
+      height: 1.05em;
+      background: var(--text);
+      margin-left: 3px;
+      border-radius: 2px;
+      animation: blink-caret 0.75s step-end infinite;
+    }
+
+    .typing-visual.locked .typing-caret {
+      display: none;
+    }
+
+    @keyframes blink-caret {
+      from, to { opacity: 1; }
+      50% { opacity: 0; }
+    }
+
+    /* Invisible input that stays focused for zero-click typing */
+    .game-hidden-input {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      border: none;
+      outline: none;
+      font-size: 16px;
+      cursor: text;
+    }
+
+    .game-correction {
+      font-family: "Space Mono", monospace;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--success);
+      margin-top: 6px;
+      min-height: 1.5em;
+    }
+
+    .game-hint {
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    .game-next-btn {
+      margin-top: 14px;
+      font-family: "EB Garamond", sans-serif;
+      font-size: 1.1rem;
+      font-weight: 400;
+      letter-spacing: 0.03em;
+      padding: 12px 24px;
+      background: var(--text);
+      color: #fff;
+      border-radius: 10px;
+      display: none;
+    }
+
+    .game-next-btn.show {
+      display: inline-block;
+    }
+
+    /* Multiple Choices (Kahoot-style) */
+    .mc-mode-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .mc-word-banner {
+      font-family: "Charis SIL", serif;
+      font-size: clamp(2rem, 7vw, 3.2rem);
+      font-weight: 400;
+      letter-spacing: 0.03em;
+      color: var(--text);
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 16px;
+      margin-bottom: 18px;
+      word-break: break-word;
+    }
+
+    .mc-options-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    @media (min-width: 560px) {
+      .mc-options-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .mc-option-btn {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+      font-size: 0.98rem;
+      font-weight: 600;
+      padding: 18px 16px;
+      border-radius: 12px;
+      color: #37352f;
+      text-align: left;
+      line-height: 1.4;
+      min-height: 76px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border: 2px solid transparent;
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.14);
+      transition: transform 0.1s, opacity 0.15s, border-color 0.15s;
+    }
+
+    .mc-option-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      opacity: 0.94;
+    }
+
+    .mc-option-btn.c0 { background: #B5C0D0; }
+    .mc-option-btn.c1 { background: #CCD3CA; }
+    .mc-option-btn.c2 { background: #F5E8DD; }
+    .mc-option-btn.c3 { background: #EED3D9; }
+
+    .mc-option-btn.dimmed {
+      opacity: 0.35;
+    }
+
+    .mc-option-btn.correct-choice {
+      border-color: #14532d;
+      box-shadow: 0 0 0 3px #86efac;
+      opacity: 1;
+    }
+
+    .mc-option-btn.wrong-choice {
+      border-color: #7f1d1d;
+      box-shadow: 0 0 0 3px #fca5a5;
+      opacity: 0.9;
+    }
+
+    .mc-shape {
+      font-size: 1.15rem;
+      opacity: 0.9;
+      flex-shrink: 0;
+    }
+
+    /* Game Results */
+    .result-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .stat-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .stat-num {
+      font-size: 2rem;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    .stat-num.right { color: var(--success); }
+    .stat-num.wrong { color: var(--danger); }
+
+    .stat-label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      margin-top: 2px;
+    }
+
+    .result-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .result-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-family: "Space Mono", monospace;
+    }
+
+    .result-pill.right {
+      background: var(--success-bg);
+      color: var(--success);
+      border: 1px solid #bbf7d0;
+    }
+
+    .result-pill.wrong {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid #fecaca;
+    }
+
+    .result-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    @media (min-width: 560px) {
+      .result-actions {
+        flex-direction: row;
+        justify-content: center;
+      }
+    }
+
+    body.theme-violet .nav-item.active,
+    body.theme-violet .btn-primary,
+    body.theme-violet .tag-chip.active,
+    body.theme-violet .game-start-btn,
+    body.theme-violet .game-next-btn {
+      background: #2f3559;
+      color: #dcd5e5;
+    }
+
+    body.theme-violet .btn-secondary:hover {
+      background: #dcd5e5;
+    }
+
+    body.theme-violet .mc-option-btn {
+      color: #090b0c;
+    }
+
+    /* Sidebar Theme Switcher */
+    .sidebar-theme {
+      margin-top: auto;
+      padding: 14px 10px 6px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .sidebar-theme-label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 0.03em;
+    }
+
+    .theme-swatches {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .theme-circle {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      padding: 0;
+      border: 2px solid var(--border);
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+
+    .theme-circle:hover {
+      transform: scale(1.1);
+    }
+
+    .theme-circle.default-swatch {
+      background: #ffffff;
+    }
+
+    .theme-circle.violet-swatch {
+      background: #7272b0;
+    }
+
+    .theme-circle.active {
+      border-color: var(--text);
+      box-shadow: 0 0 0 2px var(--accent);
+    }
+
+    /* Part of Speech, Synonyms & Inflections */
+    .pos-inline {
+      display: inline-block;
+      font-family: "EB Garamond", serif;
+      font-style: italic;
+      font-size: 0.88em;
+      font-weight: 600;
+      color: var(--accent);
+      margin-right: 6px;
+      background: var(--tag-bg);
+      padding: 1px 6px;
+      border-radius: 5px;
+      vertical-align: middle;
+    }
+
+    .pos-badge {
+      display: inline-block;
+      font-family: "EB Garamond", serif;
+      font-style: italic;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--tag-bg);
+      padding: 1px 8px;
+      border-radius: 999px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+
+    .syn-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .syn-pill {
+      font-family: "Charis SIL", "EB Garamond", serif;
+      font-size: 0.88rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 2px 10px;
+      border-radius: 999px;
+    }
+
+    .game-syn-box {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 16px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 76px;
+    }
+
+    .game-syn-chip {
+      font-family: "Charis SIL", serif;
+      font-size: clamp(1.15rem, 3.6vw, 1.55rem);
+      font-weight: 700;
+      color: var(--text);
+      background: var(--tag-bg);
+      border: 1px solid var(--border);
+      padding: 8px 16px;
+      border-radius: 999px;
+    }
+
+    .result-actions button {
+      font-family: "PxPlus_IBM_VGA8", "Space Mono", monospace;
+      font-weight: 400;
+    }
+
+    /* Belfry Cloze (Exam-style MCQ + Typing) */
+    .cloze-sentence-box {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px 18px;
+      margin-bottom: 16px;
+      font-family: "EB Garamond", "Charis SIL", Georgia, serif;
+      font-size: clamp(1.18rem, 3.2vw, 1.45rem);
+      line-height: 1.7;
+      color: var(--text);
+      text-align: left;
+    }
+
+    .cloze-blank-inline {
+      display: inline-block;
+      min-width: 110px;
+      border-bottom: 2px solid var(--text);
+      padding: 0 8px 1px;
+      margin: 0 4px;
+      text-align: center;
+      font-family: "Space Mono", "PxPlus_IBM_VGA8", monospace;
+      font-size: 0.92em;
+      font-weight: 700;
+      color: var(--text);
+      vertical-align: baseline;
+      transition: color 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .cloze-blank-inline.correct {
+      color: var(--success);
+      border-bottom-color: var(--success);
+      background: var(--success-bg);
+    }
+
+    .cloze-blank-inline.wrong {
+      color: var(--danger);
+      border-bottom-color: var(--danger);
+      background: var(--danger-bg);
+    }
+
+    .cloze-hint-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .cloze-bat-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--card-bg);
+      border: 1.5px solid var(--border);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-family: "PxPlus_IBM_VGA8", "Space Mono", monospace;
+      font-size: 0.85rem;
+      font-weight: 400;
+      cursor: pointer;
+      transition: border-color 0.15s, transform 0.1s;
+    }
+
+    .cloze-bat-btn:hover {
+      border-color: var(--text);
+      transform: translateY(-1px);
+    }
+
+    .cloze-hint-box {
+      background: var(--card-bg);
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-family: "EB Garamond", serif;
+      font-size: 1rem;
+      color: var(--muted);
+      text-align: center;
+      display: none;
+    }
+
+    .cloze-hint-box.show {
+      display: block;
+    }
+
+    .exam-options {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .exam-option-row {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-family: "Charis SIL", "EB Garamond", serif;
+      font-size: 1.08rem;
+      color: var(--text);
+      border: 1px solid transparent;
+    }
+
+    .exam-option-row.correct-exam {
+      background: var(--success-bg);
+      border-color: #bbf7d0;
+      color: var(--success);
+      font-weight: 700;
+    }
+
+    .exam-option-row.wrong-exam {
+      background: var(--danger-bg);
+      border-color: #fecaca;
+      color: var(--danger);
+    }
+
+    .exam-letter {
+      font-family: "PxPlus_IBM_VGA8", "Space Mono", monospace;
+      font-size: 0.92rem;
+      color: var(--muted);
+      min-width: 24px;
+      flex-shrink: 0;
+    }
+
+    .exam-option-row.correct-exam .exam-letter { color: var(--success); }
+    .exam-option-row.wrong-exam .exam-letter { color: var(--danger); }
+  </style>
+</head>
+<body>
+
+  <!-- Top Bar with Sidebar Button & Centered Website Icon -->
+  <header class="top-bar">
+    <button type="button" class="menu-btn" id="menuBtn" aria-label="Open menu">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+    <img src="icon.jpg" alt="VOCABAT" class="brand-icon" />
+  </header>
+
+  <!-- Sidebar Navigation -->
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+  <nav class="sidebar" id="sidebar" aria-label="Main navigation">
+    <div class="sidebar-header">
+      <div class="sidebar-brand">
+        <img src="icon.jpg" alt="VOCABAT" />
+        <span>VOCABAT</span>
+      </div>
+      <button type="button" class="btn-ghost" id="closeSidebarBtn" aria-label="Close menu">✕</button>
+    </div>
+    <button type="button" class="nav-item active" data-view="bankView">📚 Word Bank</button>
+    <button type="button" class="nav-item" data-view="gameView">🦇 Spelling Bat</button>
+    <button type="button" class="nav-item" data-view="mcView">🎯 Multiple Choices</button>
+    <button type="button" class="nav-item" data-view="synView">🪞 Echo Synonyms</button>
+    <button type="button" class="nav-item" data-view="clozeView">🕯️ Belfry Cloze</button>
+    <div class="sidebar-theme">
+      <span class="sidebar-theme-label">Theme</span>
+      <div class="theme-swatches">
+        <button type="button" class="theme-circle default-swatch active" data-theme="default" aria-label="Default theme" title="Default"></button>
+        <button type="button" class="theme-circle violet-swatch" data-theme="violet" aria-label="Violet theme" title="Violet"></button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- WORD BANK VIEW -->
+  <section id="bankView" class="view-section active">
+    <form class="add-box" id="addForm">
+      <div class="input-row">
+        <input type="text" id="newWord" placeholder="Enter a new word (e.g. sagacious)" required />
+        <input type="text" id="newTags" placeholder="Tags (e.g. #fahrenheit451)" />
+        <button type="submit" class="btn-primary" id="addBtn">Add</button>
+      </div>
+    </form>
+
+    <div class="controls">
+      <input type="text" id="searchInput" placeholder="Search words or Chinese meaning..." />
+      <div class="tag-bar" id="tagBar"></div>
+    </div>
+
+    <div class="status" id="statusMsg">Loading words...</div>
+    <div class="vocab-list" id="vocabList"></div>
+  </section>
+
+  <!-- SPELLING BAT GAME VIEW -->
+  <section id="gameView" class="view-section">
+    <div class="game-shell">
+
+      <!-- Setup Screen -->
+      <div id="gameSetup">
+        <div class="game-title">🦇 Spelling Bat</div>
+        <div class="game-subtitle">Listen, type, hit Enter — keep your hands on the keyboard!</div>
+
+        <div class="game-card">
+          <label class="game-field-label" for="gameCountInput">Number of random words</label>
+          <div class="game-count-row">
+            <input type="number" id="gameCountInput" min="1" max="500" value="10" />
+            <span id="gameAvailableCount" style="font-size:0.88rem;color:var(--muted); font-family: "Charis SIL", serif;"></span>
+          </div>
+
+          <div class="game-field-label">Pick a tag</div>
+          <div class="tag-bar" id="gameTagBar"></div>
+        </div>
+
+        <button type="button" class="game-start-btn" id="startGameBtn">Start Game</button>
+      </div>
+
+      <!-- Playing Screen -->
+      <div id="gamePlay" style="display:none;">
+        <div class="game-progress" id="gameProgress">Word 1 / 10</div>
+
+        <div class="game-def-box">
+          <div id="gameEnDef">Loading definition...</div>
+          <div id="gameZhDef" class="game-zh-def" style="display:none;"></div>
+        </div>
+
+        <button type="button" class="bat-sound-btn" id="batSoundBtn" title="Play pronunciation again">
+          🦇
+          <span>Replay</span>
+        </button>
+
+        <div class="typing-stage" id="typingStage">
+          <div class="typing-visual" id="typingVisual">
+            <span id="typedText"></span><span class="typing-caret"></span>
+          </div>
+          <input
+            type="text"
+            id="gameInput"
+            class="game-hidden-input"
+            autocomplete="off"
+            autocapitalize="none"
+            autocorrect="off"
+            spellcheck="false"
+            enterkeyhint="done"
+          />
+        </div>
+
+        <div class="game-correction" id="gameCorrection"></div>
+        <div class="game-hint" id="gameHint">Type the word and press Enter to check</div>
+
+        <button type="button" class="game-next-btn" id="gameNextBtn">Next Word →</button>
+      </div>
+
+      <!-- Results Screen -->
+      <div id="gameResult" style="display:none;">
+        <div class="game-title">🦇 Round Complete!</div>
+        <div class="game-subtitle" id="resultSubtitle"></div>
+
+        <div class="result-stats">
+          <div class="stat-card">
+            <div class="stat-num right" id="resRightCount">0</div>
+            <div class="stat-label">Spelled Right</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-num wrong" id="resWrongCount">0</div>
+            <div class="stat-label">Spelled Wrong</div>
+          </div>
+        </div>
+
+        <div class="game-card" id="resRightCard">
+          <div class="game-field-label" style="color:var(--success);">Correct Words</div>
+          <div class="result-list" id="resRightList"></div>
+        </div>
+
+        <div class="game-card" id="resWrongCard">
+          <div class="game-field-label" style="color:var(--danger);">Words to Practice</div>
+          <div class="result-list" id="resWrongList"></div>
+        </div>
+
+        <div class="result-actions">
+          <button type="button" class="btn-secondary" id="playAgainSameBtn">Play the Round Again</button>
+          <button type="button" class="btn-primary" id="startNewRoundBtn">Start a New Round</button>
+          <button type="button" class="btn-ghost" id="backToSetupBtn">Back to Spelling Bat</button>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- MULTIPLE CHOICES GAME VIEW -->
+  <section id="mcView" class="view-section">
+    <div class="game-shell">
+
+      <!-- Setup Screen -->
+      <div id="mcSetup">
+        <div class="game-title">🎯 Multiple Choices</div>
+        <div class="game-subtitle">Pick the right definition out of four — Kahoot style!</div>
+
+        <div class="game-card">
+          <label class="game-field-label" for="mcCountInput">Number of random words</label>
+          <div class="game-count-row">
+            <input type="number" id="mcCountInput" min="1" max="500" value="10" />
+            <span id="mcAvailableCount" style="font-size:0.88rem;color:var(--muted); font-family: "Charis SIL", serif;"></span>
+          </div>
+
+          <div class="game-field-label">Definition language</div>
+          <div class="mc-mode-row" id="mcLangBar">
+            <span class="tag-chip active" data-lang="zh">Chinese Definition</span>
+            <span class="tag-chip" data-lang="en">English Definition</span>
+          </div>
+
+          <div class="game-field-label">Pick a tag</div>
+          <div class="tag-bar" id="mcTagBar"></div>
+        </div>
+
+        <button type="button" class="game-start-btn" id="startMcBtn">Start Game</button>
+      </div>
+
+      <!-- Playing Screen -->
+      <div id="mcPlay" style="display:none;">
+        <div class="game-progress" id="mcProgress">Word 1 / 10</div>
+        <div class="mc-word-banner" id="mcWordBanner">word</div>
+        <div class="mc-options-grid" id="mcOptionsGrid"></div>
+        <div class="game-hint" id="mcHint">Tap the correct definition</div>
+        <button type="button" class="game-next-btn" id="mcNextBtn">Next Word →</button>
+      </div>
+
+      <!-- Results Screen -->
+      <div id="mcResult" style="display:none;">
+        <div class="game-title">🎯 Round Complete!</div>
+        <div class="game-subtitle" id="mcResultSubtitle"></div>
+
+        <div class="result-stats">
+          <div class="stat-card">
+            <div class="stat-num right" id="mcResRightCount">0</div>
+            <div class="stat-label">Right</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-num wrong" id="mcResWrongCount">0</div>
+            <div class="stat-label">Wrong</div>
+          </div>
+        </div>
+
+        <div class="game-card">
+          <div class="game-field-label" style="color:var(--success);">Correct Words</div>
+          <div class="result-list" id="mcResRightList"></div>
+        </div>
+
+        <div class="game-card">
+          <div class="game-field-label" style="color:var(--danger);">Words to Practice</div>
+          <div class="result-list" id="mcResWrongList"></div>
+        </div>
+
+        <div class="result-actions">
+          <button type="button" class="btn-secondary" id="mcPlayAgainSameBtn">Play the Round Again</button>
+          <button type="button" class="btn-primary" id="mcStartNewRoundBtn">Start a New Round</button>
+          <button type="button" class="btn-ghost" id="mcBackToSetupBtn">Back to Multiple Choices</button>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- ECHO SYNONYMS GAME VIEW -->
+  <section id="synView" class="view-section">
+    <div class="game-shell">
+
+      <!-- Setup Screen -->
+      <div id="synSetup">
+        <div class="game-title">🪞 Echo Synonyms</div>
+        <div class="game-subtitle">Match three echoing synonyms to the right word out of four!</div>
+
+        <div class="game-card">
+          <label class="game-field-label" for="synCountInput">Number of random words</label>
+          <div class="game-count-row">
+            <input type="number" id="synCountInput" min="1" max="500" value="10" />
+            <span id="synAvailableCount" style="font-size:0.88rem;color:var(--muted); font-family: 'Charis SIL', serif;"></span>
+          </div>
+
+          <div class="game-field-label">Game mode</div>
+          <div class="mc-mode-row" id="synModeBar">
+            <span class="tag-chip active" data-mode="syn">Echo Synonyms</span>
+            <span class="tag-chip" data-mode="ant">Opposite Mirror</span>
+          </div>
+
+          <div class="game-field-label">Pick a tag</div>
+          <div class="tag-bar" id="synTagBar"></div>
+        </div>
+
+        <button type="button" class="game-start-btn" id="startSynBtn">Start Game</button>
+      </div>
+
+      <!-- Playing Screen -->
+      <div id="synPlay" style="display:none;">
+        <div class="game-progress" id="synProgress">Word 1 / 10</div>
+
+        <div class="game-syn-box" id="synCluesBox">
+          <span>Loading synonyms...</span>
+        </div>
+
+        <div class="game-def-box" id="synMetaBox" style="min-height:auto; padding:10px 14px; display:none;">
+          <div id="synPosLine" style="font-size:0.95rem; color:var(--muted);"></div>
+        </div>
+
+        <div class="mc-options-grid" id="synOptionsGrid"></div>
+        <div class="game-hint" id="synHint">Tap the matching word</div>
+
+        <button type="button" class="game-next-btn" id="synNextBtn">Next Word →</button>
+      </div>
+
+      <!-- Results Screen -->
+      <div id="synResult" style="display:none;">
+        <div class="game-title">🪞 Round Complete!</div>
+        <div class="game-subtitle" id="synResultSubtitle"></div>
+
+        <div class="result-stats">
+          <div class="stat-card">
+            <div class="stat-num right" id="synResRightCount">0</div>
+            <div class="stat-label">Guessed Right</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-num wrong" id="synResWrongCount">0</div>
+            <div class="stat-label">Missed</div>
+          </div>
+        </div>
+
+        <div class="game-card">
+          <div class="game-field-label" style="color:var(--success);">Correct Words</div>
+          <div class="result-list" id="synResRightList"></div>
+        </div>
+
+        <div class="game-card">
+          <div class="game-field-label" style="color:var(--danger);">Words to Practice</div>
+          <div class="result-list" id="synResWrongList"></div>
+        </div>
+
+        <div class="result-actions">
+          <button type="button" class="btn-secondary" id="synPlayAgainSameBtn">Play the Round Again</button>
+          <button type="button" class="btn-primary" id="synStartNewRoundBtn">Start a New Round</button>
+          <button type="button" class="btn-ghost" id="synBackToSetupBtn">Back to Echo Synonyms</button>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- BELFRY CLOZE (COLLOCATION & BLANK-LINE CLOZE) GAME VIEW -->
+  <section id="clozeView" class="view-section">
+    <div class="game-shell">
+
+      <!-- Setup Screen -->
+      <div id="clozeSetup">
+        <div class="game-title">🕯️ Belfry Cloze</div>
+        <div class="game-subtitle">Read the sentence, pick from A–D, type the word, hit Enter!</div>
+
+        <div class="game-card">
+          <label class="game-field-label" for="clozeCountInput">Number of random words</label>
+          <div class="game-count-row">
+            <input type="number" id="clozeCountInput" min="1" max="500" value="10" />
+            <span id="clozeAvailableCount" style="font-size:0.88rem;color:var(--muted); font-family: 'Charis SIL', serif;"></span>
+          </div>
+
+          <div class="game-field-label">Pick a tag</div>
+          <div class="tag-bar" id="clozeTagBar"></div>
+        </div>
+
+        <button type="button" class="game-start-btn" id="startClozeBtn">Start Game</button>
+      </div>
+
+      <!-- Playing Screen -->
+      <div id="clozePlay" style="display:none;">
+        <div class="game-progress" id="clozeProgress">Word 1 / 10</div>
+
+        <div class="cloze-sentence-box" id="clozeSentenceBox">
+          Loading sentence...
+        </div>
+
+        <div class="cloze-hint-row">
+          <button type="button" class="cloze-bat-btn" id="clozeHintBtn" title="Show English definition hint">
+            🦇 Hint
+          </button>
+        </div>
+        <div class="cloze-hint-box" id="clozeHintBox"></div>
+
+        <div class="exam-options" id="clozeOptionsList"></div>
+
+        <div class="typing-stage" id="clozeTypingStage">
+          <div class="typing-visual" id="clozeTypingVisual">
+            <span id="clozeTypedText"></span><span class="typing-caret"></span>
+          </div>
+          <input
+            type="text"
+            id="clozeInput"
+            class="game-hidden-input"
+            autocomplete="off"
+            autocapitalize="none"
+            autocorrect="off"
+            spellcheck="false"
+            enterkeyhint="done"
+          />
+        </div>
+
+        <div class="game-correction" id="clozeCorrection"></div>
+        <div class="game-hint" id="clozeHint">Type the word (or letter A–D) and press Enter to check</div>
+
+        <button type="button" class="game-next-btn" id="clozeNextBtn">Next Word →</button>
+      </div>
+
+      <!-- Results Screen -->
+      <div id="clozeResult" style="display:none;">
+        <div class="game-title">🕯️ Round Complete!</div>
+        <div class="game-subtitle" id="clozeResultSubtitle"></div>
+
+        <div class="result-stats">
+          <div class="stat-card">
+            <div class="stat-num right" id="clozeResRightCount">0</div>
+            <div class="stat-label">Correct</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-num wrong" id="clozeResWrongCount">0</div>
+            <div class="stat-label">Missed</div>
+          </div>
+        </div>
+
+        <div class="game-card">
+          <div class="game-field-label" style="color:var(--success);">Correct Words</div>
+          <div class="result-list" id="clozeResRightList"></div>
+        </div>
+
+        <div class="game-card">
+          <div class="game-field-label" style="color:var(--danger);">Words to Practice</div>
+          <div class="result-list" id="clozeResWrongList"></div>
+        </div>
+
+        <div class="result-actions">
+          <button type="button" class="btn-secondary" id="clozePlayAgainSameBtn">Play the Round Again</button>
+          <button type="button" class="btn-primary" id="clozeStartNewRoundBtn">Start a New Round</button>
+          <button type="button" class="btn-ghost" id="clozeBackToSetupBtn">Back to Belfry Cloze</button>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Detail / Edit Modal -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <div class="modal-word">
+            <span id="mWord"></span>
+            <span id="mPosBadge" class="pos-badge" style="display:none;"></span>
+            <button type="button" class="audio-btn" id="mAudioBtn" title="Pronounce">🔊</button>
+          </div>
+          <div id="mZh" style="font-size: 1.1rem; color: var(--muted); margin-top: 2px;"></div>
+        </div>
+        <button type="button" class="btn-ghost" id="closeModal">✕</button>
+      </div>
+
+      <div id="viewMode">
+        <div class="detail-block" id="mDefBlock">
+          <div class="detail-label">English Definition</div>
+          <div class="detail-value" id="mDef"></div>
+        </div>
+        <div class="detail-block" id="mExBlock">
+          <div class="detail-label">Example</div>
+          <div class="detail-value detail-example" id="mEx"></div>
+        </div>
+        <div class="detail-block" id="mInfBlock" style="display:none;">
+          <div class="detail-label">Inflections</div>
+          <div class="detail-value" id="mInf" style="font-family: 'EB Garamond', serif; font-style: italic;"></div>
+        </div>
+        <div class="detail-block" id="mSynBlock" style="display:none;">
+          <div class="detail-label">Synonyms</div>
+          <div class="syn-pills" id="mSyn"></div>
+        </div>
+        <div class="detail-block">
+          <div class="detail-label">Tags</div>
+          <div class="tag-bar" id="mTags"></div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-danger" id="deleteBtn">Delete</button>
+          <button type="button" class="btn-ghost" id="editBtn">Edit</button>
+        </div>
+      </div>
+
+      <form class="edit-form" id="editForm">
+        <div>
+          <div class="detail-label">Word</div>
+          <input type="text" id="eWord" style="width:100%" required />
+        </div>
+        <div>
+          <div class="detail-label">Traditional Chinese</div>
+          <input type="text" id="eZh" style="width:100%" />
+        </div>
+        <div>
+          <div class="detail-label">Tags (comma or space separated)</div>
+          <input type="text" id="eTags" style="width:100%" />
+        </div>
+        <div>
+          <div class="detail-label">English Definition</div>
+          <input type="text" id="eDef" style="width:100%" />
+        </div>
+        <div>
+          <div class="detail-label">Example Sentence</div>
+          <input type="text" id="eEx" style="width:100%" />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-ghost" id="cancelEditBtn">Cancel</button>
+          <button type="submit" class="btn-primary" id="saveEditBtn">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // GOOGLE APPS SCRIPT WEB APP URL:
+    const API_URL = 'https://script.google.com/macros/s/AKfycbxgRx7lbNomxvdHS3eb353IMzmL-0ZwC4eTu5ImtTuqGF1BSq6kuH0yjySmJMIzg2_J_Q/exec';
+
+    // Merriam-Webster Collegiate Dictionary API key:
+    const MW_API_KEY = 'a4de049a-01bc-4ec7-9d16-8b6dc9de1124';
+
+    let words = [];
+    let activeTag = 'ALL';
+    let currentItem = null;
+
+    const statusMsg = document.getElementById('statusMsg');
+    const vocabList = document.getElementById('vocabList');
+    const tagBar = document.getElementById('tagBar');
+    const searchInput = document.getElementById('searchInput');
+    const addForm = document.getElementById('addForm');
+    const addBtn = document.getElementById('addBtn');
+
+    // Modal elements
+    const modalBackdrop = document.getElementById('modalBackdrop');
+    const viewMode = document.getElementById('viewMode');
+    const editForm = document.getElementById('editForm');
+
+    // Sidebar elements
+    const menuBtn = document.getElementById('menuBtn');
+    const closeSidebarBtn = document.getElementById('closeSidebarBtn');
+    const sidebar = document.getElementById('sidebar');
+    const sidebarBackdrop = document.getElementById('sidebarBackdrop');
+    const navItems = document.querySelectorAll('.nav-item');
+
+    function openSidebar() {
+      sidebar.classList.add('open');
+      sidebarBackdrop.classList.add('open');
+    }
+
+    function closeSidebar() {
+      sidebar.classList.remove('open');
+      sidebarBackdrop.classList.remove('open');
+    }
+
+    function switchView(viewId) {
+      document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
+      document.getElementById(viewId).classList.add('active');
+      navItems.forEach(btn => btn.classList.toggle('active', btn.dataset.view === viewId));
+      closeSidebar();
+      if (viewId === 'gameView') {
+        renderGameTags();
+      } else if (viewId === 'mcView') {
+        renderMcTags();
+      } else if (viewId === 'synView') {
+        renderSynTags();
+      } else if (viewId === 'clozeView') {
+        renderClozeTags();
+      }
+    }
+
+    menuBtn.onclick = openSidebar;
+    closeSidebarBtn.onclick = closeSidebar;
+    sidebarBackdrop.onclick = closeSidebar;
+    navItems.forEach(btn => btn.addEventListener('click', () => switchView(btn.dataset.view)));
+
+    // Theme switcher
+    const themeCircles = document.querySelectorAll('.theme-circle');
+    function applyTheme(theme) {
+      const isViolet = theme === 'violet';
+      document.body.classList.toggle('theme-violet', isViolet);
+      themeCircles.forEach(btn => btn.classList.toggle('active', btn.dataset.theme === (isViolet ? 'violet' : 'default')));
+      try {
+        localStorage.setItem('vocabat_theme', isViolet ? 'violet' : 'default');
+      } catch (e) {}
+    }
+
+    themeCircles.forEach(btn => {
+      btn.addEventListener('click', () => applyTheme(btn.dataset.theme));
+    });
+
+    try {
+      const savedTheme = localStorage.getItem('vocabat_theme');
+      if (savedTheme === 'violet') applyTheme('violet');
+    } catch (e) {}
+
+    async function loadWords() {
+      if (API_URL === 'YOUR_APPS_SCRIPT_URL_HERE') {
+        statusMsg.textContent = 'Please paste your Google Apps Script URL into index.html first.';
+        return;
+      }
+      try {
+        statusMsg.textContent = 'Syncing with Google Sheet...';
+        const res = await fetch(API_URL);
+        words = await res.json();
+        words.reverse(); // newest first
+        renderTags();
+        renderList();
+        renderGameTags();
+        renderMcTags();
+        renderSynTags();
+        autoEnrichWords();
+      } catch (err) {
+        statusMsg.textContent = 'Could not load words. Check your API URL and deployment permissions.';
+      }
+    }
+
+    function parseTags(str) {
+      if (!str) return [];
+      return str.split(/[\s,]+/).filter(Boolean).map(t => t.startsWith('#') ? t : '#' + t);
+    }
+
+    function renderTags() {
+      const allTags = new Set();
+      words.forEach(w => parseTags(w.tags).forEach(t => allTags.add(t.toLowerCase())));
+
+      tagBar.innerHTML = '';
+      const allBtn = document.createElement('span');
+      allBtn.className = 'tag-chip' + (activeTag === 'ALL' ? ' active' : '');
+      allBtn.textContent = `All (${words.length})`;
+      allBtn.onclick = () => { activeTag = 'ALL'; renderTags(); renderList(); };
+      tagBar.appendChild(allBtn);
+
+      Array.from(allTags).sort().forEach(tag => {
+        const chip = document.createElement('span');
+        chip.className = 'tag-chip' + (activeTag === tag ? ' active' : '');
+        chip.textContent = tag;
+        chip.onclick = () => { activeTag = tag; renderTags(); renderList(); };
+        tagBar.appendChild(chip);
+      });
+    }
+
+    function renderList() {
+      const q = searchInput.value.trim().toLowerCase();
+      const filtered = words.filter(w => {
+        const tags = parseTags(w.tags).map(t => t.toLowerCase());
+        const matchTag = activeTag === 'ALL' || tags.includes(activeTag);
+        const matchSearch = !q ||
+          (w.word && w.word.toLowerCase().includes(q)) ||
+          (w.zh && w.zh.toLowerCase().includes(q));
+        return matchTag && matchSearch;
+      });
+
+      statusMsg.textContent = `${filtered.length} word${filtered.length === 1 ? '' : 's'}` +
+        (activeTag !== 'ALL' ? ` in ${activeTag}` : '');
+
+      vocabList.innerHTML = '';
+      filtered.forEach(item => {
+        const row = document.createElement('div');
+        row.className = 'vocab-row';
+        const posShort = formatPosShort(item.pos);
+        const posHtml = posShort ? `<span class="pos-inline">${escapeHtml(posShort)}</span>` : '';
+        row.innerHTML = `
+          <div class="word-cell">${escapeHtml(item.word)}</div>
+          <div class="zh-cell">${posHtml}${escapeHtml(item.zh)}</div>
+        `;
+        row.onclick = () => openModal(item);
+        vocabList.appendChild(row);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function formatPosShort(pos) {
+      if (!pos) return '';
+      const p = String(pos).trim().toLowerCase();
+      if (p.includes('adjective')) return 'adj.';
+      if (p.includes('adverb')) return 'adv.';
+      if (p.includes('noun')) return 'n.';
+      if (p.includes('verb')) return 'v.';
+      if (p.includes('preposition')) return 'prep.';
+      if (p.includes('conjunction')) return 'conj.';
+      if (p.includes('pronoun')) return 'pron.';
+      if (p.includes('interjection')) return 'interj.';
+      return p;
+    }
+
+    function parseListField(val) {
+      if (!val) return [];
+      if (Array.isArray(val)) return val.map(s => String(s).trim()).filter(Boolean);
+      return String(val).split(/[,;]+/).map(s => s.trim()).filter(Boolean);
+    }
+
+    function extractMwInflections(entry) {
+      if (!entry || !Array.isArray(entry.ins)) return '';
+      const forms = [];
+      entry.ins.forEach(ins => {
+        if (ins && ins.if) {
+          const clean = String(ins.if).replace(/\*/g, '').trim();
+          if (clean && !forms.includes(clean)) forms.push(clean);
+        }
+      });
+      return forms.join(', ');
+    }
+
+    function extractMwSynonyms(entry) {
+      if (!entry) return [];
+      const syns = [];
+      const pushSyn = (s) => {
+        const clean = cleanMwMarkup(s).replace(/^[,;\s]+|[,;\s]+$/g, '');
+        if (clean && clean.length < 32 && !syns.includes(clean)) {
+          syns.push(clean);
+        }
+      };
+      const walk = (node) => {
+        if (!node) return;
+        if (Array.isArray(node)) {
+          if (node.length >= 2 && (node[0] === 'sx' || node[0] === 'syns') && typeof node[1] === 'string') {
+            pushSyn(node[1]);
+            return;
+          }
+          node.forEach(walk);
+        } else if (typeof node === 'object') {
+          if (Array.isArray(node.syns)) {
+            node.syns.forEach(s => {
+              if (s && s.pt) walk(s.pt);
+            });
+          }
+          Object.values(node).forEach(walk);
+        }
+      };
+      if (entry.syns) walk(entry.syns);
+      if (entry.def) {
+        const text = JSON.stringify(entry.def);
+        const matches = text.matchAll(/\{sx\|([^|}]+)/g);
+        for (const m of matches) {
+          pushSyn(m[1]);
+        }
+      }
+      return syns.slice(0, 8);
+    }
+
+
+    function extractMwAntonyms(entry) {
+      if (!entry) return [];
+      const ants = [];
+      const pushAnt = (s) => {
+        const clean = cleanMwMarkup(s).replace(/^[,;\s]+|[,;\s]+$/g, '');
+        if (clean && clean.length < 32 && !ants.includes(clean)) {
+          ants.push(clean);
+        }
+      };
+      const walk = (node) => {
+        if (!node) return;
+        if (Array.isArray(node)) {
+          if (node.length >= 2 && (node[0] === 'ax' || node[0] === 'ants') && typeof node[1] === 'string') {
+            pushAnt(node[1]);
+            return;
+          }
+          node.forEach(walk);
+        } else if (typeof node === 'object') {
+          if (Array.isArray(node.ants)) {
+            node.ants.forEach(a => {
+              if (a && a.pt) walk(a.pt);
+            });
+          }
+          Object.values(node).forEach(walk);
+        }
+      };
+      if (entry.ants) walk(entry.ants);
+      if (entry.def) {
+        const text = JSON.stringify(entry.def);
+        const matches = text.matchAll(/\{ax\|([^|}]+)/g);
+        for (const m of matches) {
+          pushAnt(m[1]);
+        }
+      }
+      return ants.slice(0, 8);
+    }
+
+    function cleanMwMarkup(text) {
+      return String(text || '')
+        .replace(/\{bc\}/g, '')
+        .replace(/\{([a-z]+)(?::[^}]*)?\}/g, '')
+        .replace(/\{\/[a-z]+\}/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function extractMwExample(node) {
+      if (!node) return '';
+      if (Array.isArray(node)) {
+        if (node.length >= 2 && node[0] === 'vis' && Array.isArray(node[1])) {
+          const first = node[1].find(v => v && v.t);
+          if (first) return cleanMwMarkup(first.t);
+        }
+        for (const item of node) {
+          const found = extractMwExample(item);
+          if (found) return found;
+        }
+        return '';
+      }
+      if (typeof node === 'object') {
+        if (Array.isArray(node.vis) && node.vis.length > 0 && node.vis[0].t) {
+          return cleanMwMarkup(node.vis[0].t);
+        }
+        if (Array.isArray(node.quotes) && node.quotes.length > 0 && node.quotes[0].t) {
+          return cleanMwMarkup(node.quotes[0].t);
+        }
+        for (const val of Object.values(node)) {
+          const found = extractMwExample(val);
+          if (found) return found;
+        }
+      }
+      return '';
+    }
+
+    function buildMwAudioUrl(audioFilename) {
+      if (!audioFilename) return '';
+      let subdir = audioFilename[0];
+      if (audioFilename.startsWith('bix')) subdir = 'bix';
+      else if (audioFilename.startsWith('gg')) subdir = 'gg';
+      else if (/^[^a-zA-Z]/.test(audioFilename)) subdir = 'number';
+      return `https://media.merriam-webster.com/audio/prons/en/us/mp3/${subdir}/${audioFilename}.mp3`;
+    }
+
+    async function fetchMerriamWebster(word) {
+      if (!MW_API_KEY) return null;
+      const url = `https://www.dictionaryapi.com/api/v3/references/collegiate/json/${encodeURIComponent(word)}?key=${encodeURIComponent(MW_API_KEY)}`;
+      const res = await fetch(url);
+      if (!res.ok) return null;
+      const data = await res.json();
+      if (!Array.isArray(data) || typeof data[0] !== 'object') return null;
+
+      const entry = data[0];
+      const en_def = Array.isArray(entry.shortdef) && entry.shortdef.length > 0
+        ? cleanMwMarkup(entry.shortdef[0])
+        : '';
+
+      const example = extractMwExample(entry.def);
+      const pos = entry.fl ? String(entry.fl).trim() : '';
+      const inflections = extractMwInflections(entry);
+      const synonyms = extractMwSynonyms(entry).join(', ');
+      const antonyms = extractMwAntonyms(entry).join(', ');
+
+      let audio = '';
+      const prs = entry.hwi && Array.isArray(entry.hwi.prs) ? entry.hwi.prs : [];
+      const withSound = prs.find(p => p && p.sound && p.sound.audio);
+      if (withSound) {
+        audio = buildMwAudioUrl(withSound.sound.audio);
+      }
+
+      if (!en_def && !example && !audio && !pos && !inflections && !synonyms) return null;
+      return { en_def, example, audio, pos, inflections, synonyms, antonyms };
+    }
+
+    async function fetchFreeDictionary(word) {
+      try {
+        const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word)}`);
+        if (!res.ok) return { en_def: '', example: '', audio: '' };
+        const data = await res.json();
+        const entry = data[0];
+
+        let audio = '';
+        if (entry.phonetics) {
+          const withAudio = entry.phonetics.find(p => p.audio);
+          if (withAudio) audio = withAudio.audio;
+        }
+
+        let en_def = '';
+        let example = '';
+        let pos = '';
+        const synSet = new Set();
+        const antSet = new Set();
+        for (const meaning of (entry.meanings || [])) {
+          if (!pos && meaning.partOfSpeech) pos = meaning.partOfSpeech;
+          if (Array.isArray(meaning.synonyms)) {
+            meaning.synonyms.forEach(s => { if (s) synSet.add(String(s).trim()); });
+          }
+          if (Array.isArray(meaning.antonyms)) {
+            meaning.antonyms.forEach(a => { if (a) antSet.add(String(a).trim()); });
+          }
+          for (const def of (meaning.definitions || [])) {
+            if (!en_def && def.definition) en_def = def.definition;
+            if (!example && def.example) example = def.example;
+            if (Array.isArray(def.synonyms)) {
+              def.synonyms.forEach(s => { if (s) synSet.add(String(s).trim()); });
+            }
+          }
+        }
+        const synonyms = Array.from(synSet).slice(0, 8).join(', ');
+        const antonyms = Array.from(antSet).slice(0, 8).join(', ');
+        return { en_def, example, audio, pos, inflections: '', synonyms, antonyms };
+      } catch {
+        return { en_def: '', example: '', audio: '', pos: '', inflections: '', synonyms: '' };
+      }
+    }
+
+    async function fetchDictionary(word) {
+      try {
+        const mw = await fetchMerriamWebster(word);
+        if (mw && (mw.en_def || mw.example || mw.pos)) {
+          if (!mw.audio || !mw.synonyms || !mw.pos || !mw.antonyms) {
+            const fb = await fetchFreeDictionary(word);
+            if (!mw.audio) mw.audio = fb.audio;
+            if (!mw.pos) mw.pos = fb.pos;
+            if (!mw.synonyms) mw.synonyms = fb.synonyms;
+            if (!mw.antonyms) mw.antonyms = fb.antonyms;
+          }
+          return mw;
+        }
+      } catch {
+        // Fall through to Free Dictionary API
+      }
+      return fetchFreeDictionary(word);
+    }
+
+    function speakWord(item) {
+      if (!item) return;
+      const speakFallback = () => {
+        if ('speechSynthesis' in window) {
+          speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(item.word);
+          u.lang = 'en-US';
+          speechSynthesis.speak(u);
+        }
+      };
+      if (item.audio) {
+        const audio = new Audio(item.audio);
+        audio.play().catch(speakFallback);
+      } else {
+        speakFallback();
+      }
+    }
+
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    addForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const word = document.getElementById('newWord').value.trim();
+      const rawTags = document.getElementById('newTags').value.trim();
+      const tags = parseTags(rawTags).join(' ');
+      if (!word) return;
+
+      addBtn.disabled = true;
+      addBtn.textContent = 'Adding...';
+
+      const dict = await fetchDictionary(word);
+
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          body: JSON.stringify({
+            action: 'add',
+            word,
+            zh: '',
+            tags,
+            en_def: dict.en_def,
+            example: dict.example,
+            audio: dict.audio,
+            pos: dict.pos || '',
+            inflections: dict.inflections || '',
+            synonyms: dict.synonyms || ''
+          })
+        });
+        const result = await res.json();
+        const newItem = {
+          id: result.id,
+          word,
+          zh: result.zh || '',
+          tags,
+          en_def: dict.en_def,
+          example: dict.example,
+          audio: dict.audio,
+          pos: dict.pos || '',
+          inflections: dict.inflections || '',
+          synonyms: dict.synonyms || ''
+        };
+        words.unshift(newItem);
+        document.getElementById('newWord').value = '';
+        document.getElementById('newTags').value = '';
+        renderTags();
+        renderList();
+        renderGameTags();
+        renderMcTags();
+      } catch {
+        alert('Error saving word. Please try again.');
+      } finally {
+        addBtn.disabled = false;
+        addBtn.textContent = 'Add';
+      }
+    });
+
+    async function openModal(item) {
+      currentItem = item;
+      viewMode.style.display = 'block';
+      editForm.classList.remove('open');
+
+      document.getElementById('mWord').textContent = item.word;
+      document.getElementById('mZh').textContent = item.zh || '—';
+
+      const mPosBadge = document.getElementById('mPosBadge');
+      const mInfBlock = document.getElementById('mInfBlock');
+      const mInf = document.getElementById('mInf');
+      const mSynBlock = document.getElementById('mSynBlock');
+      const mSyn = document.getElementById('mSyn');
+
+      function renderModalExtras() {
+        const posLabel = formatPosShort(item.pos);
+        if (posLabel) {
+          mPosBadge.textContent = posLabel;
+          mPosBadge.style.display = 'inline-block';
+        } else {
+          mPosBadge.style.display = 'none';
+        }
+        if (item.inflections) {
+          mInf.textContent = item.inflections;
+          mInfBlock.style.display = 'block';
+        } else {
+          mInfBlock.style.display = 'none';
+        }
+        const synList = parseListField(item.synonyms);
+        if (synList.length > 0) {
+          mSyn.innerHTML = synList.map(s => `<span class="syn-pill">${escapeHtml(s)}</span>`).join('');
+          mSynBlock.style.display = 'block';
+        } else {
+          mSynBlock.style.display = 'none';
+        }
+      }
+      renderModalExtras();
+
+      const defBlock = document.getElementById('mDefBlock');
+      const mDef = document.getElementById('mDef');
+      const exBlock = document.getElementById('mExBlock');
+      const mEx = document.getElementById('mEx');
+
+      if (item.en_def) {
+        defBlock.style.display = 'block';
+        mDef.textContent = item.en_def;
+      } else {
+        defBlock.style.display = 'block';
+        mDef.textContent = 'Looking up definition...';
+      }
+
+      if (item.example) {
+        exBlock.style.display = 'block';
+        mEx.textContent = item.example;
+      } else {
+        exBlock.style.display = 'none';
+      }
+
+      const mTags = document.getElementById('mTags');
+      mTags.innerHTML = '';
+      parseTags(item.tags).forEach(tag => {
+        const chip = document.createElement('span');
+        chip.className = 'tag-chip';
+        chip.textContent = tag;
+        chip.onclick = () => {
+          activeTag = tag.toLowerCase();
+          closeModal();
+          renderTags();
+          renderList();
+        };
+        mTags.appendChild(chip);
+      });
+
+      modalBackdrop.classList.add('open');
+
+      if (!item.en_def || !item.example || !item.pos || !item.synonyms || !item.inflections) {
+        const dict = await fetchDictionary(item.word);
+        if (currentItem !== item) return;
+
+        let changed = false;
+        if (!item.en_def && dict.en_def) { item.en_def = dict.en_def; changed = true; }
+        if (!item.example && dict.example) { item.example = dict.example; changed = true; }
+        if (!item.audio && dict.audio) { item.audio = dict.audio; changed = true; }
+        if (!item.pos && dict.pos) { item.pos = dict.pos; changed = true; }
+        if (!item.inflections && dict.inflections) { item.inflections = dict.inflections; changed = true; }
+        if (!item.synonyms && dict.synonyms) { item.synonyms = dict.synonyms; changed = true; }
+        renderModalExtras();
+        if (changed) renderList();
+
+        if (item.en_def) {
+          defBlock.style.display = 'block';
+          mDef.textContent = item.en_def;
+        } else {
+          defBlock.style.display = 'none';
+        }
+
+        if (item.example) {
+          exBlock.style.display = 'block';
+          mEx.textContent = item.example;
+        } else {
+          exBlock.style.display = 'none';
+        }
+
+        if (changed) {
+          fetch(API_URL, {
+            method: 'POST',
+            body: JSON.stringify({
+              action: 'update',
+              id: item.id,
+              word: item.word,
+              zh: item.zh,
+              tags: item.tags,
+              en_def: item.en_def,
+              example: item.example,
+              audio: item.audio,
+              pos: item.pos || '',
+              inflections: item.inflections || '',
+              synonyms: item.synonyms || ''
+            })
+          });
+        }
+      }
+    }
+
+    function closeModal() {
+      modalBackdrop.classList.remove('open');
+      currentItem = null;
+    }
+
+    document.getElementById('closeModal').onclick = closeModal;
+    modalBackdrop.onclick = (e) => { if (e.target === modalBackdrop) closeModal(); };
+    document.getElementById('mAudioBtn').onclick = () => speakWord(currentItem);
+
+    // Edit
+    document.getElementById('editBtn').onclick = () => {
+      viewMode.style.display = 'none';
+      editForm.classList.add('open');
+      document.getElementById('eWord').value = currentItem.word || '';
+      document.getElementById('eZh').value = currentItem.zh || '';
+      document.getElementById('eTags').value = currentItem.tags || '';
+      document.getElementById('eDef').value = currentItem.en_def || '';
+      document.getElementById('eEx').value = currentItem.example || '';
+    };
+
+    document.getElementById('cancelEditBtn').onclick = () => {
+      viewMode.style.display = 'block';
+      editForm.classList.remove('open');
+    };
+
+    editForm.onsubmit = async (e) => {
+      e.preventDefault();
+      const saveBtn = document.getElementById('saveEditBtn');
+      saveBtn.disabled = true;
+      saveBtn.textContent = 'Saving...';
+
+      const updated = {
+        action: 'update',
+        id: currentItem.id,
+        word: document.getElementById('eWord').value.trim(),
+        zh: document.getElementById('eZh').value.trim(),
+        tags: parseTags(document.getElementById('eTags').value.trim()).join(' '),
+        en_def: document.getElementById('eDef').value.trim(),
+        example: document.getElementById('eEx').value.trim(),
+        audio: currentItem.audio || '',
+        pos: currentItem.pos || '',
+        inflections: currentItem.inflections || '',
+        synonyms: currentItem.synonyms || ''
+      };
+
+      await fetch(API_URL, { method: 'POST', body: JSON.stringify(updated) });
+      Object.assign(currentItem, updated);
+      saveBtn.disabled = false;
+      saveBtn.textContent = 'Save';
+      renderTags();
+      renderList();
+      renderGameTags();
+      renderMcTags();
+      openModal(currentItem);
+    };
+
+    // Delete
+    document.getElementById('deleteBtn').onclick = async () => {
+      if (!confirm(`Delete "${currentItem.word}"?`)) return;
+      await fetch(API_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'delete', id: currentItem.id })
+      });
+      words = words.filter(w => w.id !== currentItem.id);
+      closeModal();
+      renderTags();
+      renderList();
+      renderGameTags();
+      renderMcTags();
+    };
+
+    searchInput.addEventListener('input', renderList);
+
+    /* ===========================
+       SPELLING BAT GAME LOGIC
+       =========================== */
+    let gameSelectedTag = 'ALL';
+    let gamePool = [];
+    let gameRoundWords = [];
+    let gameIndex = 0;
+    let gameChecked = false;
+    let gameRight = [];
+    let gameWrong = [];
+    let gameCount = 10;
+
+    const gameSetup = document.getElementById('gameSetup');
+    const gamePlay = document.getElementById('gamePlay');
+    const gameResult = document.getElementById('gameResult');
+    const gameTagBar = document.getElementById('gameTagBar');
+    const gameCountInput = document.getElementById('gameCountInput');
+    const gameAvailableCount = document.getElementById('gameAvailableCount');
+    const gameProgress = document.getElementById('gameProgress');
+    const gameEnDef = document.getElementById('gameEnDef');
+    const gameZhDef = document.getElementById('gameZhDef');
+    const batSoundBtn = document.getElementById('batSoundBtn');
+    const typingVisual = document.getElementById('typingVisual');
+    const typedText = document.getElementById('typedText');
+    const gameInput = document.getElementById('gameInput');
+    const gameCorrection = document.getElementById('gameCorrection');
+    const gameHint = document.getElementById('gameHint');
+    const gameNextBtn = document.getElementById('gameNextBtn');
+
+    function getFilteredPool(selectedTag) {
+      return words.filter(w => {
+        if (!w.word || !w.word.trim()) return false;
+        if (selectedTag === 'ALL') return true;
+        const tags = parseTags(w.tags).map(t => t.toLowerCase());
+        return tags.includes(selectedTag);
+      });
+    }
+
+    function renderGameTags() {
+      const allTags = new Set();
+      words.forEach(w => parseTags(w.tags).forEach(t => allTags.add(t.toLowerCase())));
+
+      gameTagBar.innerHTML = '';
+      const allBtn = document.createElement('span');
+      allBtn.className = 'tag-chip' + (gameSelectedTag === 'ALL' ? ' active' : '');
+      allBtn.textContent = `All (${words.length})`;
+      allBtn.onclick = () => { gameSelectedTag = 'ALL'; renderGameTags(); };
+      gameTagBar.appendChild(allBtn);
+
+      Array.from(allTags).sort().forEach(tag => {
+        const chip = document.createElement('span');
+        chip.className = 'tag-chip' + (gameSelectedTag === tag ? ' active' : '');
+        chip.textContent = tag;
+        chip.onclick = () => { gameSelectedTag = tag; renderGameTags(); };
+        gameTagBar.appendChild(chip);
+      });
+
+      const pool = getFilteredPool(gameSelectedTag);
+      gameAvailableCount.textContent = `${pool.length} word${pool.length === 1 ? '' : 's'} available`;
+    }
+
+    function focusGameInput() {
+      setTimeout(() => {
+        if (gamePlay.style.display !== 'none') {
+          gameInput.focus();
+        }
+      }, 20);
+    }
+
+    function startNewRound() {
+      gamePool = getFilteredPool(gameSelectedTag);
+      if (gamePool.length === 0) {
+        alert('No words found for the selected tag. Add some words first!');
+        return;
+      }
+      const requested = parseInt(gameCountInput.value, 10) || 10;
+      gameCount = Math.max(1, Math.min(requested, gamePool.length));
+      gameRoundWords = shuffle(gamePool).slice(0, gameCount);
+      beginRound();
+    }
+
+    function beginRound() {
+      gameIndex = 0;
+      gameRight = [];
+      gameWrong = [];
+      gameSetup.style.display = 'none';
+      gameResult.style.display = 'none';
+      gamePlay.style.display = 'block';
+      showCurrentGameWord();
+    }
+
+    async function showCurrentGameWord() {
+      const item = gameRoundWords[gameIndex];
+      gameChecked = false;
+      gameInput.value = '';
+      typedText.textContent = '';
+      typingVisual.className = 'typing-visual';
+      gameCorrection.textContent = '';
+      gameNextBtn.classList.remove('show');
+      gameHint.textContent = 'Type the word and press Enter to check';
+      gameProgress.textContent = `Word ${gameIndex + 1} / ${gameRoundWords.length}`;
+
+      if (item.en_def) {
+        gameEnDef.textContent = item.en_def;
+      } else {
+        gameEnDef.textContent = 'Loading English definition...';
+      }
+
+      function renderGameZhLine() {
+        const posShort = formatPosShort(item.pos);
+        const posHtml = posShort ? `<span class="pos-inline">${escapeHtml(posShort)}</span>` : '';
+        if (item.zh || posShort) {
+          gameZhDef.innerHTML = posHtml + escapeHtml(item.zh || '');
+          gameZhDef.style.display = 'block';
+        } else {
+          gameZhDef.innerHTML = '';
+          gameZhDef.style.display = 'none';
+        }
+      }
+      renderGameZhLine();
+
+      focusGameInput();
+      speakWord(item);
+
+      if (!item.en_def || !item.pos) {
+        const dict = await fetchDictionary(item.word);
+        if (gameRoundWords[gameIndex] !== item) return;
+        if (!item.en_def && dict.en_def) item.en_def = dict.en_def;
+        if (!item.audio && dict.audio) item.audio = dict.audio;
+        if (!item.pos && dict.pos) item.pos = dict.pos;
+        if (!item.synonyms && dict.synonyms) item.synonyms = dict.synonyms;
+        if (!item.inflections && dict.inflections) item.inflections = dict.inflections;
+        gameEnDef.textContent = item.en_def || '(No English definition found — listen closely!)';
+        renderGameZhLine();
+      }
+    }
+
+    function checkCurrentWord() {
+      const item = gameRoundWords[gameIndex];
+      const guess = gameInput.value.trim();
+      const target = String(item.word || '').trim();
+      const isCorrect = guess.toLowerCase() === target.toLowerCase();
+
+      gameChecked = true;
+      typingVisual.classList.add('locked');
+
+      if (isCorrect) {
+        typingVisual.classList.add('correct');
+        gameCorrection.textContent = '';
+        gameRight.push(item.word);
+        gameHint.textContent = 'Correct! Press Enter for next word';
+      } else {
+        typingVisual.classList.add('wrong');
+        gameCorrection.textContent = target;
+        gameWrong.push(item.word);
+        gameHint.textContent = 'Press Enter for next word';
+      }
+
+      gameNextBtn.textContent = (gameIndex === gameRoundWords.length - 1) ? 'See Results →' : 'Next Word →';
+      gameNextBtn.classList.add('show');
+      focusGameInput();
+    }
+
+    function goNextWord() {
+      if (gameIndex < gameRoundWords.length - 1) {
+        gameIndex++;
+        showCurrentGameWord();
+      } else {
+        showGameResults();
+      }
+    }
+
+    function showGameResults() {
+      gamePlay.style.display = 'none';
+      gameResult.style.display = 'block';
+
+      const total = gameRoundWords.length;
+      document.getElementById('resultSubtitle').textContent = `${gameRight.length} out of ${total} spelled right`;
+      document.getElementById('resRightCount').textContent = gameRight.length;
+      document.getElementById('resWrongCount').textContent = gameWrong.length;
+
+      const rightList = document.getElementById('resRightList');
+      rightList.innerHTML = gameRight.length
+        ? gameRight.map(w => `<span class="result-pill right">${escapeHtml(w)}</span>`).join('')
+        : '<span style="color:var(--muted);font-size:0.9rem;">None this round — keep going!</span>';
+
+      const wrongList = document.getElementById('resWrongList');
+      wrongList.innerHTML = gameWrong.length
+        ? gameWrong.map(w => `<span class="result-pill wrong">${escapeHtml(w)}</span>`).join('')
+        : '<span style="color:var(--success);font-size:0.9rem;">Perfect round! 🦇✨</span>';
+    }
+
+    document.getElementById('startGameBtn').onclick = startNewRound;
+    document.getElementById('playAgainSameBtn').onclick = beginRound;
+    document.getElementById('startNewRoundBtn').onclick = startNewRound;
+    document.getElementById('backToSetupBtn').onclick = () => {
+      gamePlay.style.display = 'none';
+      gameResult.style.display = 'none';
+      gameSetup.style.display = 'block';
+      renderGameTags();
+    };
+
+    batSoundBtn.onclick = () => {
+      speakWord(gameRoundWords[gameIndex]);
+      focusGameInput();
+    };
+
+    document.getElementById('typingStage').onclick = focusGameInput;
+
+    gameInput.addEventListener('input', () => {
+      if (gameChecked) return;
+      typedText.textContent = gameInput.value;
+    });
+
+    gameInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        if (!gameChecked) {
+          checkCurrentWord();
+        } else {
+          goNextWord();
+        }
+      }
+    });
+
+    gameNextBtn.onclick = goNextWord;
+
+    /* ===========================
+       MULTIPLE CHOICES GAME LOGIC
+       =========================== */
+    let mcSelectedTag = 'ALL';
+    let mcLang = 'zh';
+    let mcPool = [];
+    let mcRoundWords = [];
+    let mcIndex = 0;
+    let mcAnswered = false;
+    let mcRight = [];
+    let mcWrong = [];
+    let mcCount = 10;
+
+    const mcSetup = document.getElementById('mcSetup');
+    const mcPlay = document.getElementById('mcPlay');
+    const mcResult = document.getElementById('mcResult');
+    const mcTagBar = document.getElementById('mcTagBar');
+    const mcLangBar = document.getElementById('mcLangBar');
+    const mcCountInput = document.getElementById('mcCountInput');
+    const mcAvailableCount = document.getElementById('mcAvailableCount');
+    const mcProgress = document.getElementById('mcProgress');
+    const mcWordBanner = document.getElementById('mcWordBanner');
+    const mcOptionsGrid = document.getElementById('mcOptionsGrid');
+    const mcHint = document.getElementById('mcHint');
+    const mcNextBtn = document.getElementById('mcNextBtn');
+
+    mcLangBar.querySelectorAll('.tag-chip').forEach(chip => {
+      chip.onclick = () => {
+        mcLang = chip.dataset.lang;
+        mcLangBar.querySelectorAll('.tag-chip').forEach(c => c.classList.toggle('active', c === chip));
+        renderMcTags();
+      };
+    });
+
+    function getMcDef(item) {
+      return mcLang === 'en' ? String(item.en_def || '').trim() : String(item.zh || '').trim();
+    }
+
+    function getMcEligiblePool() {
+      return getFilteredPool(mcSelectedTag).filter(w => getMcDef(w) !== '');
+    }
+
+    function renderMcTags() {
+      const allTags = new Set();
+      words.forEach(w => parseTags(w.tags).forEach(t => allTags.add(t.toLowerCase())));
+
+      mcTagBar.innerHTML = '';
+      const allBtn = document.createElement('span');
+      allBtn.className = 'tag-chip' + (mcSelectedTag === 'ALL' ? ' active' : '');
+      allBtn.textContent = `All (${words.length})`;
+      allBtn.onclick = () => { mcSelectedTag = 'ALL'; renderMcTags(); };
+      mcTagBar.appendChild(allBtn);
+
+      Array.from(allTags).sort().forEach(tag => {
+        const chip = document.createElement('span');
+        chip.className = 'tag-chip' + (mcSelectedTag === tag ? ' active' : '');
+        chip.textContent = tag;
+        chip.onclick = () => { mcSelectedTag = tag; renderMcTags(); };
+        mcTagBar.appendChild(chip);
+      });
+
+      const eligible = getMcEligiblePool();
+      const label = mcLang === 'en' ? 'with English definitions' : 'with Chinese definitions';
+      mcAvailableCount.textContent = `${eligible.length} word${eligible.length === 1 ? '' : 's'} ${label}`;
+    }
+
+    function startMcNewRound() {
+      mcPool = getMcEligiblePool();
+      if (mcPool.length < 4) {
+        const langName = mcLang === 'en' ? 'English' : 'Chinese';
+        alert(`Need at least 4 words with ${langName} definitions for Multiple Choices. Try picking "All" or switching definition language!`);
+        return;
+      }
+      const requested = parseInt(mcCountInput.value, 10) || 10;
+      mcCount = Math.max(1, Math.min(requested, mcPool.length));
+      mcRoundWords = shuffle(mcPool).slice(0, mcCount);
+      beginMcRound();
+    }
+
+    function beginMcRound() {
+      mcIndex = 0;
+      mcRight = [];
+      mcWrong = [];
+      mcSetup.style.display = 'none';
+      mcResult.style.display = 'none';
+      mcPlay.style.display = 'block';
+      showCurrentMcWord();
+    }
+
+    function showCurrentMcWord() {
+      const targetItem = mcRoundWords[mcIndex];
+      const correctDef = getMcDef(targetItem);
+      mcAnswered = false;
+      mcNextBtn.classList.remove('show');
+      mcHint.textContent = 'Tap the correct definition';
+      mcProgress.textContent = `Word ${mcIndex + 1} / ${mcRoundWords.length}`;
+      mcWordBanner.textContent = targetItem.word;
+
+      // Build 3 distractors from the entire eligible word bank with different definitions
+      const distractorCandidates = words.filter(w =>
+        w.id !== targetItem.id &&
+        getMcDef(w) !== '' &&
+        getMcDef(w).toLowerCase() !== correctDef.toLowerCase()
+      );
+      const distractors = shuffle(distractorCandidates).slice(0, 3).map(w => ({
+        text: getMcDef(w),
+        isCorrect: false
+      }));
+
+      const options = shuffle([
+        { text: correctDef, isCorrect: true },
+        ...distractors
+      ]);
+
+      const shapes = ['▲', '◆', '●', '■'];
+      mcOptionsGrid.innerHTML = '';
+
+      options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `mc-option-btn c${idx}`;
+        btn.innerHTML = `<span class="mc-shape">${shapes[idx]}</span><span>${escapeHtml(opt.text)}</span>`;
+        btn.onclick = () => selectMcOption(btn, opt.isCorrect, targetItem);
+        mcOptionsGrid.appendChild(btn);
+      });
+    }
+
+    function selectMcOption(clickedBtn, isCorrect, targetItem) {
+      if (mcAnswered) return;
+      mcAnswered = true;
+
+      const allBtns = Array.from(mcOptionsGrid.querySelectorAll('.mc-option-btn'));
+      const correctDef = getMcDef(targetItem);
+
+      allBtns.forEach(btn => {
+        btn.disabled = true;
+        const txt = btn.querySelector('span:last-child').textContent;
+        if (txt === correctDef) {
+          btn.classList.add('correct-choice');
+        } else if (btn === clickedBtn && !isCorrect) {
+          btn.classList.add('wrong-choice');
+        } else {
+          btn.classList.add('dimmed');
+        }
+      });
+
+      if (isCorrect) {
+        mcRight.push(targetItem.word);
+        mcHint.textContent = 'Correct!';
+      } else {
+        mcWrong.push(targetItem.word);
+        mcHint.textContent = 'Not quite — the highlighted answer is correct';
+      }
+
+      mcNextBtn.textContent = (mcIndex === mcRoundWords.length - 1) ? 'See Results →' : 'Next Word →';
+      mcNextBtn.classList.add('show');
+    }
+
+    function goNextMcWord() {
+      if (mcIndex < mcRoundWords.length - 1) {
+        mcIndex++;
+        showCurrentMcWord();
+      } else {
+        showMcResults();
+      }
+    }
+
+    function showMcResults() {
+      mcPlay.style.display = 'none';
+      mcResult.style.display = 'block';
+
+      const total = mcRoundWords.length;
+      document.getElementById('mcResultSubtitle').textContent = `${mcRight.length} out of ${total} right`;
+      document.getElementById('mcResRightCount').textContent = mcRight.length;
+      document.getElementById('mcResWrongCount').textContent = mcWrong.length;
+
+      const rightList = document.getElementById('mcResRightList');
+      rightList.innerHTML = mcRight.length
+        ? mcRight.map(w => `<span class="result-pill right">${escapeHtml(w)}</span>`).join('')
+        : '<span style="color:var(--muted);font-size:0.9rem;">None this round — keep going!</span>';
+
+      const wrongList = document.getElementById('mcResWrongList');
+      wrongList.innerHTML = mcWrong.length
+        ? mcWrong.map(w => `<span class="result-pill wrong">${escapeHtml(w)}</span>`).join('')
+        : '<span style="color:var(--success);font-size:0.9rem;">Perfect round! 🎯✨</span>';
+    }
+
+    document.getElementById('startMcBtn').onclick = startMcNewRound;
+    document.getElementById('mcPlayAgainSameBtn').onclick = beginMcRound;
+    document.getElementById('mcStartNewRoundBtn').onclick = startMcNewRound;
+    document.getElementById('mcBackToSetupBtn').onclick = () => {
+      mcPlay.style.display = 'none';
+      mcResult.style.display = 'none';
+      mcSetup.style.display = 'block';
+      renderMcTags();
+    };
+    mcNextBtn.onclick = goNextMcWord;
+
+
+    /* ===========================
+       ECHO SYNONYMS GAME LOGIC
+       =========================== */
+    let synSelectedTag = 'ALL';
+    let synMode = 'syn'; // 'syn' or 'ant'
+    let synPool = [];
+    let synRoundWords = [];
+    let synIndex = 0;
+    let synAnswered = false;
+    let synRight = [];
+    let synWrong = [];
+    let synCount = 10;
+
+    const synSetup = document.getElementById('synSetup');
+    const synPlay = document.getElementById('synPlay');
+    const synResult = document.getElementById('synResult');
+    const synTagBar = document.getElementById('synTagBar');
+    const synModeBar = document.getElementById('synModeBar');
+    if (synModeBar) {
+      synModeBar.querySelectorAll('.tag-chip').forEach(chip => {
+        chip.onclick = () => {
+          synMode = chip.dataset.mode;
+          synModeBar.querySelectorAll('.tag-chip').forEach(c => c.classList.toggle('active', c === chip));
+          const titleEl = document.querySelector('#synSetup .game-title');
+          const subEl = document.querySelector('#synSetup .game-subtitle');
+          if (synMode === 'ant') {
+            if (titleEl) titleEl.textContent = '🪞 Opposite Mirror';
+            if (subEl) subEl.textContent = 'Match the sharpest antonyms / foils to the right word out of four!';
+          } else {
+            if (titleEl) titleEl.textContent = '🪞 Echo Synonyms';
+            if (subEl) subEl.textContent = 'Match three echoing synonyms to the right word out of four!';
+          }
+          renderSynTags();
+        };
+      });
+    }
+    const synCountInput = document.getElementById('synCountInput');
+    const synAvailableCount = document.getElementById('synAvailableCount');
+    const synProgress = document.getElementById('synProgress');
+    const synCluesBox = document.getElementById('synCluesBox');
+    const synMetaBox = document.getElementById('synMetaBox');
+    const synPosLine = document.getElementById('synPosLine');
+    const synOptionsGrid = document.getElementById('synOptionsGrid');
+    const synHint = document.getElementById('synHint');
+    const synNextBtn = document.getElementById('synNextBtn');
+
+    function renderSynTags() {
+      const allTags = new Set();
+      words.forEach(w => parseTags(w.tags).forEach(t => allTags.add(t.toLowerCase())));
+
+      synTagBar.innerHTML = '';
+      const allBtn = document.createElement('span');
+      allBtn.className = 'tag-chip' + (synSelectedTag === 'ALL' ? ' active' : '');
+      allBtn.textContent = `All (${words.length})`;
+      allBtn.onclick = () => { synSelectedTag = 'ALL'; renderSynTags(); };
+      synTagBar.appendChild(allBtn);
+
+      Array.from(allTags).sort().forEach(tag => {
+        const chip = document.createElement('span');
+        chip.className = 'tag-chip' + (synSelectedTag === tag ? ' active' : '');
+        chip.textContent = tag;
+        chip.onclick = () => { synSelectedTag = tag; renderSynTags(); };
+        synTagBar.appendChild(chip);
+      });
+
+      const pool = getFilteredPool(synSelectedTag);
+      synAvailableCount.textContent = `${pool.length} word${pool.length === 1 ? '' : 's'} available`;
+    }
+
+    function startSynNewRound() {
+      synPool = getFilteredPool(synSelectedTag);
+      if (synPool.length < 4) {
+        alert('Need at least 4 words for Echo Synonyms. Try picking "All" or adding more words!');
+        return;
+      }
+      const requested = parseInt(synCountInput.value, 10) || 10;
+      synCount = Math.max(1, Math.min(requested, synPool.length));
+      synRoundWords = shuffle(synPool).slice(0, synCount);
+      beginSynRound();
+    }
+
+    function beginSynRound() {
+      synIndex = 0;
+      synRight = [];
+      synWrong = [];
+      synSetup.style.display = 'none';
+      synResult.style.display = 'none';
+      synPlay.style.display = 'block';
+      showCurrentSynWord();
+    }
+
+    async function showCurrentSynWord() {
+      const targetItem = synRoundWords[synIndex];
+      synAnswered = false;
+      synNextBtn.classList.remove('show');
+      synHint.textContent = 'Tap the matching word';
+      synProgress.textContent = `Word ${synIndex + 1} / ${synRoundWords.length}`;
+
+      // Build 4 word choices (1 correct + 3 distractors)
+      const distractorCandidates = words.filter(w =>
+        w.id !== targetItem.id &&
+        w.word &&
+        w.word.trim().toLowerCase() !== String(targetItem.word || '').trim().toLowerCase()
+      );
+      const distractors = shuffle(distractorCandidates).slice(0, 3).map(w => ({
+        word: w.word,
+        isCorrect: false
+      }));
+      const options = shuffle([
+        { word: targetItem.word, isCorrect: true },
+        ...distractors
+      ]);
+
+      const shapes = ['▲', '◆', '●', '■'];
+      synOptionsGrid.innerHTML = '';
+      options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `mc-option-btn c${idx}`;
+        btn.innerHTML = `<span class="mc-shape">${shapes[idx]}</span><span style="font-family: 'Charis SIL', serif; font-size: 1.15rem;">${escapeHtml(opt.word)}</span>`;
+        btn.onclick = () => selectSynOption(btn, opt.isCorrect, targetItem);
+        synOptionsGrid.appendChild(btn);
+      });
+
+      function renderClues() {
+        const isAnt = synMode === 'ant';
+        const rawField = isAnt ? targetItem.antonyms : targetItem.synonyms;
+        const list = parseListField(rawField).slice(0, 3);
+        const posShort = formatPosShort(targetItem.pos);
+        const posHtml = posShort ? `<span class="pos-inline">${escapeHtml(posShort)}</span>` : '';
+
+        if (list.length > 0) {
+          synCluesBox.innerHTML = list.map(s => `<span class="game-syn-chip">${escapeHtml(s)}</span>`).join('');
+          synCluesBox.style.display = 'flex';
+          synMetaBox.style.display = 'none';
+          synPosLine.innerHTML = '';
+        } else {
+          synCluesBox.innerHTML = '';
+          synCluesBox.style.display = 'none';
+          synMetaBox.style.display = 'flex';
+          const fallbackMsg = isAnt
+            ? '(No antonyms found — using Chinese meaning)'
+            : '(No synonyms or Chinese meaning found)';
+          synPosLine.innerHTML = posHtml + escapeHtml(targetItem.zh || fallbackMsg);
+        }
+      }
+
+      const existingClues = parseListField(synMode === 'ant' ? targetItem.antonyms : targetItem.synonyms);
+      if (existingClues.length >= 1) {
+        renderClues();
+      } else {
+        synCluesBox.style.display = 'flex';
+        synCluesBox.innerHTML = synMode === 'ant'
+          ? '<span style="color:var(--muted);">Searching the opposite mirror...</span>'
+          : '<span style="color:var(--muted);">Listening for echoing synonyms...</span>';
+        synMetaBox.style.display = 'none';
+        const dict = await fetchDictionary(targetItem.word);
+        if (synRoundWords[synIndex] !== targetItem) return;
+        if (!targetItem.synonyms && dict.synonyms) targetItem.synonyms = dict.synonyms;
+        if (!targetItem.antonyms && dict.antonyms) targetItem.antonyms = dict.antonyms;
+        if (!targetItem.pos && dict.pos) targetItem.pos = dict.pos;
+        if (!targetItem.inflections && dict.inflections) targetItem.inflections = dict.inflections;
+        if (!targetItem.en_def && dict.en_def) targetItem.en_def = dict.en_def;
+        renderClues();
+      }
+    }
+
+    function selectSynOption(clickedBtn, isCorrect, targetItem) {
+      if (synAnswered) return;
+      synAnswered = true;
+
+      const allBtns = Array.from(synOptionsGrid.querySelectorAll('.mc-option-btn'));
+      const correctWord = String(targetItem.word || '').trim();
+
+      allBtns.forEach(btn => {
+        btn.disabled = true;
+        const txt = btn.querySelector('span:last-child').textContent.trim();
+        if (txt.toLowerCase() === correctWord.toLowerCase()) {
+          btn.classList.add('correct-choice');
+        } else if (btn === clickedBtn && !isCorrect) {
+          btn.classList.add('wrong-choice');
+        } else {
+          btn.classList.add('dimmed');
+        }
+      });
+
+      if (isCorrect) {
+        synRight.push(targetItem.word);
+        synHint.textContent = 'Correct!';
+      } else {
+        synWrong.push(targetItem.word);
+        synHint.textContent = 'Not quite — the highlighted answer is correct';
+      }
+
+      synNextBtn.textContent = (synIndex === synRoundWords.length - 1) ? 'See Results →' : 'Next Word →';
+      synNextBtn.classList.add('show');
+    }
+
+    function goNextSynWord() {
+      if (synIndex < synRoundWords.length - 1) {
+        synIndex++;
+        showCurrentSynWord();
+      } else {
+        showSynResults();
+      }
+    }
+
+    function showSynResults() {
+      synPlay.style.display = 'none';
+      synResult.style.display = 'block';
+
+      const total = synRoundWords.length;
+      document.getElementById('synResultSubtitle').textContent = `${synRight.length} out of ${total} right`;
+      document.getElementById('synResRightCount').textContent = synRight.length;
+      document.getElementById('synResWrongCount').textContent = synWrong.length;
+
+      const rightList = document.getElementById('synResRightList');
+      rightList.innerHTML = synRight.length
+        ? synRight.map(w => `<span class="result-pill right">${escapeHtml(w)}</span>`).join('')
+        : '<span style="color:var(--muted);font-size:0.9rem;">None this round — keep going!</span>';
+
+      const wrongList = document.getElementById('synResWrongList');
+      wrongList.innerHTML = synWrong.length
+        ? synWrong.map(w => `<span class="result-pill wrong">${escapeHtml(w)}</span>`).join('')
+        : '<span style="color:var(--success);font-size:0.9rem;">Perfect round! 🪞✨</span>';
+    }
+
+    document.getElementById('startSynBtn').onclick = startSynNewRound;
+    document.getElementById('synPlayAgainSameBtn').onclick = beginSynRound;
+    document.getElementById('synStartNewRoundBtn').onclick = startSynNewRound;
+    document.getElementById('synBackToSetupBtn').onclick = () => {
+      synPlay.style.display = 'none';
+      synResult.style.display = 'none';
+      synSetup.style.display = 'block';
+      renderSynTags();
+    };
+    synNextBtn.onclick = goNextSynWord;
+
+
+    /* ===========================
+       BELFRY CLOZE (COLLOCATION & BLANK-LINE CLOZE)
+       =========================== */
+    let clozeSelectedTag = 'ALL';
+    let clozePool = [];
+    let clozeRoundWords = [];
+    let clozeIndex = 0;
+    let clozeChecked = false;
+    let clozeRight = [];
+    let clozeWrong = [];
+    let clozeCount = 10;
+    let clozeCurrentOptions = [];
+
+    const clozeSetup = document.getElementById('clozeSetup');
+    const clozePlay = document.getElementById('clozePlay');
+    const clozeResult = document.getElementById('clozeResult');
+    const clozeTagBar = document.getElementById('clozeTagBar');
+    const clozeCountInput = document.getElementById('clozeCountInput');
+    const clozeAvailableCount = document.getElementById('clozeAvailableCount');
+    const clozeProgress = document.getElementById('clozeProgress');
+    const clozeSentenceBox = document.getElementById('clozeSentenceBox');
+    const clozeHintBtn = document.getElementById('clozeHintBtn');
+    const clozeHintBox = document.getElementById('clozeHintBox');
+    const clozeOptionsList = document.getElementById('clozeOptionsList');
+    const clozeTypingVisual = document.getElementById('clozeTypingVisual');
+    const clozeTypedText = document.getElementById('clozeTypedText');
+    const clozeInput = document.getElementById('clozeInput');
+    const clozeCorrection = document.getElementById('clozeCorrection');
+    const clozeHint = document.getElementById('clozeHint');
+    const clozeNextBtn = document.getElementById('clozeNextBtn');
+
+    function getClozeEligiblePool() {
+      return getFilteredPool(clozeSelectedTag).filter(w => w.example && String(w.example).trim() !== '');
+    }
+
+    function renderClozeTags() {
+      const allTags = new Set();
+      words.forEach(w => parseTags(w.tags).forEach(t => allTags.add(t.toLowerCase())));
+
+      clozeTagBar.innerHTML = '';
+      const allBtn = document.createElement('span');
+      allBtn.className = 'tag-chip' + (clozeSelectedTag === 'ALL' ? ' active' : '');
+      allBtn.textContent = `All (${words.length})`;
+      allBtn.onclick = () => { clozeSelectedTag = 'ALL'; renderClozeTags(); };
+      clozeTagBar.appendChild(allBtn);
+
+      Array.from(allTags).sort().forEach(tag => {
+        const chip = document.createElement('span');
+        chip.className = 'tag-chip' + (clozeSelectedTag === tag ? ' active' : '');
+        chip.textContent = tag;
+        chip.onclick = () => { clozeSelectedTag = tag; renderClozeTags(); };
+        clozeTagBar.appendChild(chip);
+      });
+
+      const eligible = getClozeEligiblePool();
+      clozeAvailableCount.textContent = `${eligible.length} word${eligible.length === 1 ? '' : 's'} with example sentences`;
+    }
+
+    function maskWordInSentence(sentence, targetWord) {
+      const raw = String(sentence || '').trim();
+      const target = String(targetWord || '').trim();
+      if (!raw || !target) return { html: escapeHtml(raw), found: false };
+      const escapedTarget = target.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const regex = new RegExp(`\\b${escapedTarget}[a-zA-Z]*\\b`, 'i');
+      if (regex.test(raw)) {
+        const safe = escapeHtml(raw);
+        const safeTarget = escapeHtml(target).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const safeRegex = new RegExp(`\\b${safeTarget}[a-zA-Z]*\\b`, 'i');
+        return {
+          html: safe.replace(safeRegex, '<span class="cloze-blank-inline" id="clozeBlankSpan">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>'),
+          found: true
+        };
+      }
+      return {
+        html: `${escapeHtml(raw)} <span class="cloze-blank-inline" id="clozeBlankSpan">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>`,
+        found: false
+      };
+    }
+
+    function focusClozeInput() {
+      setTimeout(() => {
+        if (clozePlay.style.display !== 'none') {
+          clozeInput.focus();
+        }
+      }, 20);
+    }
+
+    function startClozeNewRound() {
+      clozePool = getClozeEligiblePool();
+      if (clozePool.length < 4) {
+        alert('Need at least 4 words with example sentences for Belfry Cloze. Try picking "All" or adding example sentences!');
+        return;
+      }
+      const requested = parseInt(clozeCountInput.value, 10) || 10;
+      clozeCount = Math.max(1, Math.min(requested, clozePool.length));
+      clozeRoundWords = shuffle(clozePool).slice(0, clozeCount);
+      beginClozeRound();
+    }
+
+    function beginClozeRound() {
+      clozeIndex = 0;
+      clozeRight = [];
+      clozeWrong = [];
+      clozeSetup.style.display = 'none';
+      clozeResult.style.display = 'none';
+      clozePlay.style.display = 'block';
+      showCurrentClozeWord();
+    }
+
+    function showCurrentClozeWord() {
+      const targetItem = clozeRoundWords[clozeIndex];
+      clozeChecked = false;
+      clozeInput.value = '';
+      clozeTypedText.textContent = '';
+      clozeTypingVisual.className = 'typing-visual';
+      clozeCorrection.textContent = '';
+      clozeHintBox.classList.remove('show');
+      clozeHintBox.textContent = targetItem.en_def || 'No English definition available for this word yet.';
+      clozeNextBtn.classList.remove('show');
+      clozeHint.textContent = 'Type the word (or letter A–D) and press Enter to check';
+      clozeProgress.textContent = `Word ${clozeIndex + 1} / ${clozeRoundWords.length}`;
+
+      const masked = maskWordInSentence(targetItem.example, targetItem.word);
+      clozeSentenceBox.innerHTML = masked.html;
+
+      const distractors = shuffle(
+        words.filter(w =>
+          w.id !== targetItem.id &&
+          w.word &&
+          w.word.trim().toLowerCase() !== String(targetItem.word || '').trim().toLowerCase()
+        )
+      ).slice(0, 3).map(w => ({ word: w.word, isCorrect: false }));
+
+      const letters = ['A', 'B', 'C', 'D'];
+      clozeCurrentOptions = shuffle([
+        { word: targetItem.word, isCorrect: true },
+        ...distractors
+      ]).map((opt, idx) => ({ ...opt, letter: letters[idx] }));
+
+      clozeOptionsList.innerHTML = clozeCurrentOptions.map(opt => `
+        <div class="exam-option-row" data-letter="${opt.letter}" data-word="${escapeHtml(opt.word)}">
+          <span class="exam-letter">${opt.letter}.</span>
+          <span>${escapeHtml(opt.word)}</span>
+        </div>
+      `).join('');
+
+      focusClozeInput();
+    }
+
+    function checkCurrentClozeWord() {
+      const item = clozeRoundWords[clozeIndex];
+      const rawGuess = clozeInput.value.trim();
+      const target = String(item.word || '').trim();
+
+      let resolvedGuess = rawGuess;
+      const upper = rawGuess.toUpperCase();
+      if (['A', 'B', 'C', 'D'].includes(upper)) {
+        const picked = clozeCurrentOptions.find(o => o.letter === upper);
+        if (picked) resolvedGuess = picked.word;
+      }
+
+      const isCorrect = resolvedGuess.toLowerCase() === target.toLowerCase();
+      clozeChecked = true;
+      clozeTypingVisual.classList.add('locked');
+
+      const blankSpan = document.getElementById('clozeBlankSpan');
+      if (blankSpan) {
+        blankSpan.textContent = target;
+        blankSpan.classList.add(isCorrect ? 'correct' : 'wrong');
+      }
+
+      clozeOptionsList.querySelectorAll('.exam-option-row').forEach(row => {
+        const rowWord = row.dataset.word || '';
+        if (rowWord.toLowerCase() === target.toLowerCase()) {
+          row.classList.add('correct-exam');
+        } else if (!isCorrect && rowWord.toLowerCase() === resolvedGuess.toLowerCase()) {
+          row.classList.add('wrong-exam');
+        }
+      });
+
+      if (isCorrect) {
+        clozeTypingVisual.classList.add('correct');
+        clozeCorrection.textContent = '';
+        clozeRight.push(item.word);
+        clozeHint.textContent = 'Correct! Press Enter for next word';
+      } else {
+        clozeTypingVisual.classList.add('wrong');
+        clozeCorrection.textContent = target;
+        clozeWrong.push(item.word);
+        clozeHint.textContent = 'Press Enter for next word';
+      }
+
+      clozeNextBtn.textContent = (clozeIndex === clozeRoundWords.length - 1) ? 'See Results →' : 'Next Word →';
+      clozeNextBtn.classList.add('show');
+      focusClozeInput();
+    }
+
+    function goNextClozeWord() {
+      if (clozeIndex < clozeRoundWords.length - 1) {
+        clozeIndex++;
+        showCurrentClozeWord();
+      } else {
+        showClozeResults();
+      }
+    }
+
+    function showClozeResults() {
+      clozePlay.style.display = 'none';
+      clozeResult.style.display = 'block';
+
+      const total = clozeRoundWords.length;
+      document.getElementById('clozeResultSubtitle').textContent = `${clozeRight.length} out of ${total} right`;
+      document.getElementById('clozeResRightCount').textContent = clozeRight.length;
+      document.getElementById('clozeResWrongCount').textContent = clozeWrong.length;
+
+      const rightList = document.getElementById('clozeResRightList');
+      rightList.innerHTML = clozeRight.length
+        ? clozeRight.map(w => `<span class="result-pill right">${escapeHtml(w)}</span>`).join('')
+        : '<span style="color:var(--muted);font-size:0.9rem;">None this round — keep going!</span>';
+
+      const wrongList = document.getElementById('clozeResWrongList');
+      wrongList.innerHTML = clozeWrong.length
+        ? clozeWrong.map(w => `<span class="result-pill wrong">${escapeHtml(w)}</span>`).join('')
+        : '<span style="color:var(--success);font-size:0.9rem;">Perfect round! 🕯️✨</span>';
+    }
+
+    document.getElementById('startClozeBtn').onclick = startClozeNewRound;
+    document.getElementById('clozePlayAgainSameBtn').onclick = beginClozeRound;
+    document.getElementById('clozeStartNewRoundBtn').onclick = startClozeNewRound;
+    document.getElementById('clozeBackToSetupBtn').onclick = () => {
+      clozePlay.style.display = 'none';
+      clozeResult.style.display = 'none';
+      clozeSetup.style.display = 'block';
+      renderClozeTags();
+    };
+    clozeHintBtn.onclick = () => {
+      clozeHintBox.classList.toggle('show');
+      focusClozeInput();
+    };
+    document.getElementById('clozeTypingStage').onclick = focusClozeInput;
+
+    clozeInput.addEventListener('input', () => {
+      if (clozeChecked) return;
+      clozeTypedText.textContent = clozeInput.value;
+      const blankSpan = document.getElementById('clozeBlankSpan');
+      if (blankSpan) {
+        blankSpan.textContent = clozeInput.value || '      ';
+      }
+    });
+
+    clozeInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        if (!clozeChecked) {
+          checkCurrentClozeWord();
+        } else {
+          goNextClozeWord();
+        }
+      }
+    });
+
+    clozeNextBtn.onclick = goNextClozeWord;
+
+    /* ===========================
+       AUTO-ENRICH MISSING POS / DEF / SYNONYMS
+       =========================== */
+    let autoEnrichRunning = false;
+    async function autoEnrichWords() {
+      if (autoEnrichRunning) return;
+      autoEnrichRunning = true;
+      const missing = words.filter(w =>
+        w && w.word && (!w.pos || !w.en_def || !w.synonyms || !w.inflections)
+      );
+      for (let i = 0; i < missing.length; i++) {
+        const item = missing[i];
+        try {
+          const dict = await fetchDictionary(item.word);
+          let changed = false;
+          if (!item.en_def && dict.en_def) { item.en_def = dict.en_def; changed = true; }
+          if (!item.example && dict.example) { item.example = dict.example; changed = true; }
+          if (!item.audio && dict.audio) { item.audio = dict.audio; changed = true; }
+          if (!item.pos && dict.pos) { item.pos = dict.pos; changed = true; }
+          if (!item.inflections && dict.inflections) { item.inflections = dict.inflections; changed = true; }
+          if (!item.synonyms && dict.synonyms) { item.synonyms = dict.synonyms; changed = true; }
+          if (changed) {
+            renderList();
+            fetch(API_URL, {
+              method: 'POST',
+              body: JSON.stringify({
+                action: 'update',
+                id: item.id,
+                word: item.word,
+                zh: item.zh,
+                tags: item.tags,
+                en_def: item.en_def,
+                example: item.example,
+                audio: item.audio,
+                pos: item.pos || '',
+                inflections: item.inflections || '',
+                synonyms: item.synonyms || ''
+              })
+            }).catch(() => {});
+          }
+        } catch (e) {}
+        // Small pause to avoid rate-limiting the dictionary APIs
+        await new Promise(r => setTimeout(r, 250));
+      }
+      autoEnrichRunning = false;
+    }
+
+    loadWords();
+  </script>
+</body>
+</html>
